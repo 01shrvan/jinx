@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --cream: #fbfaf4;
+  --sheet: #ffffff;
+  --ink: #0c0e0b;
+  --graphite: #4a4f48;
+  --pencil: #6d736b;
+  --hairline: #dfe1dc;
+  --smoke: #f1f2ef;
+  --moss: #2b8d54;
+  --moss-deep: #1c6a3c;
+  --moss-pale: #dcefdf;
+  --eye: #cdeb6a;
+  --claw: #dc3f26;
+  --claw-pale: #fbe4df;
+  --straw: #f2c14b;
+  --straw-pale: #fbf0d0;
+
+  --background: var(--sheet);
+  --foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--sheet);
+  --secondary: var(--smoke);
+  --secondary-foreground: var(--ink);
+  --muted: var(--smoke);
+  --muted-foreground: var(--pencil);
+  --accent: var(--smoke);
+  --accent-foreground: var(--ink);
+  --destructive: var(--claw);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--moss);
+  --radius: 0.5rem;
+
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-pencil: var(--pencil);
+  --color-hairline: var(--hairline);
+  --color-smoke: var(--smoke);
+  --color-moss: var(--moss);
+  --color-moss-deep: var(--moss-deep);
+  --color-moss-pale: var(--moss-pale);
+  --color-eye: var(--eye);
+  --color-claw: var(--claw);
+  --color-claw-pale: var(--claw-pale);
+  --color-straw: var(--straw);
+  --color-straw-pale: var(--straw-pale);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-ukraine), sans-serif;
+  --font-serif: var(--font-newsreader), serif;
+  --font-poster: var(--font-gothic), sans-serif;
+  --font-mono: var(--font-spline), monospace;
+  --font-logo: var(--font-elsie), serif;
+
+  --ease-settle: var(--settle);
+  --animate-blink: blink 5.5s infinite;
+  --animate-look: look 2.4s ease-in-out infinite;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--eye);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--moss);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility halftone {
+  background-image: radial-gradient(currentColor 1.1px, transparent 1.3px);
+  background-size: 7px 7px;
+}
+
+@utility panel-shadow {
+  box-shadow: -2px 2px 0 0 var(--ink);
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes look {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,20 @@
+import type { z } from "zod";
+
+export const FAST_MODEL = "claude-haiku-5-5";
+export const CAREFUL_MODEL = "claude-sonnet-5-6";
+
+export type SearchResult = { title: string; url: string };
+
+export type Question<Schema extends z.ZodType> = {
+  prompt: string;
+  schema: Schema;
+  model?: string;
+  signal?: AbortSignal;
+};
+
+export interface Model {
+  ask<Schema extends z.ZodType>(
+    question: Question<Schema>,
+  ): Promise<z.infer<Schema>>;
+  search(query: string, signal?: AbortSignal): Promise<SearchResult[]>;
+}
