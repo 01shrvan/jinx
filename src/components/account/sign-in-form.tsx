@@ -1,20 +1,16 @@
 "use client";
 
-import { Eye, EyeOff, LoaderCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Field, fieldStyle, FormError } from "@/components/common/field";
-import { offsetButton } from "@/components/common/offset-button";
+import { Expand } from "@/components/common/expand";
+import { ClosedEyeIcon, EyeIcon, YarnIcon } from "@/components/common/icons";
+import { useVisit } from "@/components/common/page-cat";
 import { authClient } from "@/lib/auth-client";
+import { useOpen } from "@/lib/use-open";
 import { cn } from "@/lib/utils";
 import { keepVisitorIdeas } from "@/server/account";
 
-type Mode = "sign-in" | "create";
-
-const TEXT = {
-  "sign-in": { title: "Sign in", button: "Sign in" },
-  create: { title: "Create an account", button: "Create account" },
-};
+const INPUT =
+  "h-11 w-full rounded-lg border border-sheet/16 bg-sheet/5 px-3.5 text-[15px] transition-colors smooth outline-none placeholder:text-sheet/30 focus:border-eye";
 
 function friendlyError(code: string | undefined, status: number): string {
   if (status === 429) return "Too many tries. Wait a minute and try again.";
@@ -35,17 +31,18 @@ function friendlyError(code: string | undefined, status: number): string {
 
 export function SignInForm({
   nextPath,
-  hasGithub,
+  notice = null,
+  children,
 }: {
   nextPath: string;
-  hasGithub: boolean;
+  notice?: string | null;
+  children?: React.ReactNode;
 }) {
-  const router = useRouter();
-  const [mode, setMode] = useState<Mode>("sign-in");
-  const [error, setError] = useState<string | null>(null);
+  const visit = useVisit();
+  const [isNew, setIsNew] = useOpen("new");
+  const [error, setError] = useState<string | null>(notice);
   const [isPending, setIsPending] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const isNew = mode === "create";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,12 +52,10 @@ export function SignInForm({
 
     setIsPending(true);
     setError(null);
-    const { error: failure } = isNew
-      ? await authClient.signUp.email({
-          email,
-          password,
-          name: email.split("@")[0] ?? email,
-        })
+    const callbackURL = `/welcome?next=${encodeURIComponent(nextPath)}`;
+    const name = email.split("@")[0] ?? email;
+    const { data, error: failure } = isNew
+      ? await authClient.signUp.email({ email, password, name, callbackURL })
       : await authClient.signIn.email({ email, password });
 
     if (failure) {
@@ -68,42 +63,36 @@ export function SignInForm({
       setIsPending(false);
       return;
     }
+    if (!data.user.emailVerified) {
+      const query = new URLSearchParams({ next: nextPath });
+      if (isNew) query.set("sent", "true");
+      visit(`/confirm?${query}`, true);
+      return;
+    }
     await keepVisitorIdeas();
-    router.push(nextPath);
-    router.refresh();
+    visit(nextPath, true);
   }
 
   return (
     <div>
-      <h1 className="font-poster text-5xl leading-[1.02] font-semibold tracking-[-0.03em]">
-        {TEXT[mode].title}
+      <h1 className="mb-8 text-center font-poster text-[28px] leading-tight font-medium">
+        {isNew ? "Create an account" : "Sign in to Jinx"}
       </h1>
-      <p className="mt-2 text-graphite">
-        {isNew ? "Already have one?" : "New here?"}{" "}
-        <button
-          type="button"
-          onClick={() => {
-            setMode(isNew ? "sign-in" : "create");
-            setError(null);
-          }}
-          className="font-medium text-ink underline underline-offset-4"
-        >
-          {isNew ? "Sign in" : "Create an account"}
-        </button>
-      </p>
-
-      <form onSubmit={submit} className="mt-8 grid gap-5">
-        <Field
-          label="Email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-        />
-        <div className="grid gap-2">
-          <label htmlFor="password" className="text-sm">
-            Password
-          </label>
+      {children}
+      <form onSubmit={submit} className="grid gap-5">
+        <label className="grid gap-2 text-sm">
+          Email
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            className={INPUT}
+          />
+        </label>
+        <div className="grid gap-2 text-sm">
+          <label htmlFor="password">Password</label>
           <div className="relative">
             <input
               id="password"
@@ -112,53 +101,51 @@ export function SignInForm({
               required
               minLength={isNew ? 10 : undefined}
               autoComplete={isNew ? "new-password" : "current-password"}
-              aria-describedby={isNew ? "password-help" : undefined}
-              className={cn(fieldStyle, "h-12 pr-13")}
+              placeholder={isNew ? "At least 10 characters" : undefined}
+              className={cn(INPUT, "pr-12")}
             />
             <button
               type="button"
               onClick={() => setIsVisible(!isVisible)}
               aria-label={isVisible ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-0 grid w-12 place-items-center text-pencil hover:text-ink"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center text-lg text-sheet/50 transition-colors hover:text-sheet"
             >
-              {isVisible ? (
-                <EyeOff className="size-5" />
-              ) : (
-                <Eye className="size-5" />
-              )}
+              {isVisible ? <ClosedEyeIcon /> : <EyeIcon />}
             </button>
           </div>
-          {isNew && (
-            <p id="password-help" className="text-sm text-pencil">
-              At least 10 characters
-            </p>
-          )}
         </div>
-        {error && <FormError>{error}</FormError>}
-        <button
-          type="submit"
-          disabled={isPending}
-          className={offsetButton({ tone: "dark", className: "h-12" })}
-        >
-          {isPending && <LoaderCircle className="size-4 animate-spin" />}
-          {TEXT[mode].button}
-        </button>
+        <div>
+          <Expand open={error !== null}>
+            <p
+              role="alert"
+              className="mb-5 rounded-lg border border-claw bg-claw/20 px-3.5 py-3 text-sm"
+            >
+              {error}
+            </p>
+          </Expand>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-eye text-sm font-medium text-ink transition smooth hover:bg-eye/85 active:scale-[0.98] disabled:opacity-60"
+          >
+            {isPending && <YarnIcon />}
+            {isNew ? "Create account" : "Sign in"}
+          </button>
+        </div>
       </form>
-
-      {hasGithub && (
+      <p className="mt-7 text-center text-[15px] text-sheet/55">
+        {isNew ? "Already have one?" : "New here?"}{" "}
         <button
           type="button"
-          onClick={() =>
-            authClient.signIn.social({
-              provider: "github",
-              callbackURL: nextPath,
-            })
-          }
-          className={offsetButton({ className: "mt-4 h-12 w-full" })}
+          onClick={() => {
+            void setIsNew(!isNew);
+            setError(null);
+          }}
+          className="font-medium text-sheet hover:underline"
         >
-          Continue with GitHub
+          {isNew ? "Sign in" : "Create an account"}
         </button>
-      )}
+      </p>
     </div>
   );
 }

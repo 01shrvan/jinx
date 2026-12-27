@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/components/common/link";
 import { notFound } from "next/navigation";
+import { SharedBar } from "@/components/check/shared-bar";
 import { CheckView } from "@/components/check/check-view";
-import { offsetButton } from "@/components/common/offset-button";
 import {
   findSharedCheck,
   hideRemovedSites,
@@ -31,17 +31,23 @@ export default async function SharedCheckPage({
   const { state, lastSeq } = await loadCheckState(check.id);
 
   return (
-    <CheckView
-      checkId={check.id}
-      idea={idea.text}
-      initial={await hideRemovedSites(state)}
-      lastSeq={lastSeq}
-      note={`Checked on ${formatDate(check.finishedAt ?? check.createdAt)}. Sites change, so open them before you decide.`}
-      actions={
-        <Link href="/#idea" className={offsetButton({ tone: "dark" })}>
-          Check your own idea
-        </Link>
-      }
-    />
+    <div className="min-h-dvh bg-room themed">
+      <SharedBar />
+      <CheckView
+        checkId={check.id}
+        idea={idea.text}
+        initial={await hideRemovedSites(state)}
+        lastSeq={lastSeq}
+        note={`Checked on ${formatDate(check.finishedAt ?? check.createdAt)}. Sites change, so open them before you decide.`}
+        footer={
+          <p className="text-sm text-whisper">
+            Is one of these your site?{" "}
+            <Link href="/removal" className="underline underline-offset-4">
+              Ask us to remove it
+            </Link>
+          </p>
+        }
+      />
+    </div>
   );
 }

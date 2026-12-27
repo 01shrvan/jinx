@@ -68,7 +68,7 @@ export function Bubble({
   flipped?: boolean;
 }) {
   return (
-    <p className="relative rounded-2xl border-2 border-ink bg-sheet px-5 py-4 text-lg leading-snug">
+    <div className="relative rounded-2xl border-2 border-ink bg-sheet px-5 py-4 text-lg leading-snug">
       {children}
       <svg
         viewBox="0 0 30 26"
@@ -85,7 +85,7 @@ export function Bubble({
           strokeWidth="2"
         />
       </svg>
-    </p>
+    </div>
   );
 }
 

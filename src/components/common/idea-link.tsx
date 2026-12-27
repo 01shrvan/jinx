@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { offsetButton } from "./offset-button";
+import { Link } from "@/components/common/link";
 
 export function IdeaLink() {
   function goToForm(event: React.MouseEvent) {
@@ -14,14 +13,11 @@ export function IdeaLink() {
 
   return (
     <Link
-      href="/#idea"
+      href="/new"
       onClick={goToForm}
-      className={offsetButton({
-        size: "small",
-        className: "whitespace-nowrap shadow-[-2px_2px_0_0_var(--pencil)]",
-      })}
+      className="ml-1 rounded-full bg-eye px-4.5 py-2.5 leading-none font-medium text-ink transition-colors hover:bg-sheet"
     >
-      Check an idea
+      Check<span className="max-sm:sr-only"> an idea</span>
     </Link>
   );
 }

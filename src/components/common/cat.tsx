@@ -2,14 +2,17 @@ import type { AgentName } from "@/engine/check";
 import { AGENTS } from "@/lib/agents";
 import { cn } from "@/lib/utils";
 
-export type CatMood = "waiting" | "working" | "watching" | "done";
+export type CatMood = "waiting" | "working" | "watching" | "done" | "asleep";
 
-const HEAD =
+export const HEAD =
   "M12 29 7.500 5l9 5.500-1.500 3.500L25 18c4.500-1.300 9.500-1.300 14 0L56.500 5 52 29l6 4.500-5 2 3.500 6-6 .5C46.500 51.500 39.500 56 32 56s-14.500-4.500-18.500-14l-6-.5 3.500-6-5-2Z";
-const LEFT_EYE =
+export const LEFT_EYE =
   "M14 29.500c5-2.500 11.500 0 14.500 7.500-6.500 3-13 .5-14.500-7.500Z";
-const RIGHT_EYE =
+export const RIGHT_EYE =
   "M50 29.500c-5-2.500-11.500 0-14.500 7.500 6.500 3 13 .5 14.500-7.500Z";
+export const BODY =
+  "M54 88c-14 26-24 52-24 78 0 14 8 24 20 24h52c14 0 22-10 22-24 0-26-10-54-24-78Z";
+export const TAIL = "m108 176 38-6-17-26 25-20-17-30";
 
 export function CatMark({ className }: { className?: string }) {
   return (
@@ -28,31 +31,50 @@ export function CatMark({ className }: { className?: string }) {
 }
 
 function Eyes({ mood }: { mood: CatMood }) {
+  const isAsleep = mood === "asleep";
   return (
     <>
-      {mood === "done" ? (
-        <path
-          d="M15 35q7-5 13 1.500"
-          fill="none"
-          stroke="var(--eye)"
-          strokeWidth="2.800"
-          strokeLinecap="round"
-        />
-      ) : (
-        <path d={LEFT_EYE} fill="var(--eye)" />
-      )}
-      <path d={RIGHT_EYE} fill="var(--eye)" />
+      <path
+        d="M15 34q6 4 12 1.500M49 34q-6 4-12 1.500"
+        fill="none"
+        stroke="var(--eye)"
+        strokeWidth="2.500"
+        strokeLinecap="round"
+        className={cn(
+          "transition-opacity duration-200",
+          !isAsleep && "opacity-0",
+        )}
+      />
       <g
         className={cn(
-          mood === "working" && "animate-look",
-          mood === "watching" && "follow-pointer",
+          "origin-[32px_35px] transition duration-200",
+          isAsleep && "scale-y-0 opacity-0",
         )}
-        fill="var(--ink)"
       >
-        {mood !== "done" && (
-          <ellipse cx="22.500" cy="34" rx="1.700" ry="4.300" />
+        {mood === "done" ? (
+          <path
+            d="M15 35q7-5 13 1.500"
+            fill="none"
+            stroke="var(--eye)"
+            strokeWidth="2.800"
+            strokeLinecap="round"
+          />
+        ) : (
+          <path d={LEFT_EYE} fill="var(--eye)" />
         )}
-        <ellipse cx="42.500" cy="34" rx="1.700" ry="4.300" />
+        <path d={RIGHT_EYE} fill="var(--eye)" />
+        <g
+          className={cn(
+            mood === "working" && "animate-look",
+            mood === "watching" && "follow-pointer",
+          )}
+          fill="var(--ink)"
+        >
+          {mood !== "done" && (
+            <ellipse cx="22.500" cy="34" rx="1.700" ry="4.300" />
+          )}
+          <ellipse cx="42.500" cy="34" rx="1.700" ry="4.300" />
+        </g>
       </g>
     </>
   );
@@ -125,6 +147,21 @@ function Gear({ agent }: { agent: AgentName }) {
         </g>
       );
   }
+}
+
+export function CatGrin({
+  mood,
+  className,
+}: {
+  mood: CatMood;
+  className?: string;
+}) {
+  return (
+    <svg viewBox="12 27 40 27" className={className} aria-hidden="true">
+      <Eyes mood={mood} />
+      <Smirk />
+    </svg>
+  );
 }
 
 export function CatFace({
@@ -209,17 +246,14 @@ export function SittingCat({
   return (
     <svg viewBox="0 0 170 190" className={className} aria-hidden="true">
       <path
-        d="m108 176 38-6-17-26 25-20-17-30"
+        d={TAIL}
         fill="none"
         stroke="var(--ink)"
         strokeWidth="13"
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      <path
-        d="M54 88c-14 26-24 52-24 78 0 14 8 24 20 24h52c14 0 22-10 22-24 0-26-10-54-24-78Z"
-        fill="var(--ink)"
-      />
+      <path d={BODY} fill="var(--ink)" />
       <path
         d="M66 190v-30M88 190v-30"
         stroke="var(--graphite)"
@@ -253,11 +287,17 @@ export function SittingCat({
   );
 }
 
-export function LyingCat({ className }: { className?: string }) {
+export function LyingCat({
+  mood = "watching",
+  className,
+}: {
+  mood?: CatMood;
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 260 180"
-      className={cn("overflow-visible", className)}
+      className={cn("overflow-visible sticker", className)}
       aria-hidden="true"
     >
       <g className="origin-[226px_92px] animate-tail">
@@ -302,7 +342,7 @@ export function LyingCat({ className }: { className?: string }) {
           d="m14.500 13.500 5.500 5-3.500 5zM51 12.500l-7 6 4 5z"
           fill="var(--graphite)"
         />
-        <Eyes mood="watching" />
+        <Eyes mood={mood} />
         <Smirk />
       </g>
     </svg>

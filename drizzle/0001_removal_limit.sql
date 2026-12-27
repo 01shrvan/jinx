@@ -1,0 +1,1 @@
+ALTER TABLE "removals" ADD COLUMN "address_hash" text;

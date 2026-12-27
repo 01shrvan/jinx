@@ -1,131 +1,118 @@
 "use client";
 
-import { Bell, BellRing, Bookmark, Check, Copy, Share2 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/common/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { AppDialog } from "@/components/common/app-dialog";
+import { Expand } from "@/components/common/expand";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  CopyIcon,
+  EyeIcon,
+  ShareIcon,
+  TickIcon,
+} from "@/components/common/icons";
+import { appButton } from "@/components/common/app-button";
 import { Switch } from "@/components/ui/switch";
-import { setSaved, setShared, setWatching } from "@/server/actions";
-import { offsetButton } from "@/components/common/offset-button";
+import { useOpen } from "@/lib/use-open";
+import { setShared, setWatching } from "@/server/actions";
 
 type Props = {
   checkId: string;
   ideaId: string;
   signedIn: boolean;
-  saved: boolean;
   watching: boolean;
   shareToken: string | null;
 };
 
-function ShareDialog({
-  checkId,
-  shareToken,
-}: Pick<Props, "checkId" | "shareToken">) {
-  const [token, setToken] = useState(shareToken);
-  const [isPending, startTransition] = useTransition();
-  const [copied, setCopied] = useState(false);
-  const link = token ? `${window.location.origin}/s/${token}` : "";
-
-  function toggle(shared: boolean) {
-    startTransition(async () => {
-      const result = await setShared(checkId, shared);
-      if (result.error) toast.error(result.error);
-      else setToken(result.token ?? null);
-    });
-  }
+function CopyLink({ link }: { link: string }) {
+  const [isCopied, setIsCopied] = useState(false);
 
   async function copy() {
     await navigator.clipboard.writeText(link);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 1800);
   }
 
   return (
-    <Dialog>
-      <DialogTrigger className={offsetButton({ tone: "dark" })}>
-        <Share2 className="size-4" /> Share
-      </DialogTrigger>
-      <DialogContent className="rounded-none border-2 border-ink">
-        <DialogHeader>
-          <DialogTitle className="font-poster text-2xl leading-tight font-medium">
-            Share this check
-          </DialogTitle>
-          <DialogDescription>
-            Only you can see it now. A public link shows your idea, the sites
-            and the quotes to anyone who has it.
-          </DialogDescription>
-        </DialogHeader>
-        <label className="flex items-center justify-between gap-4 py-2">
+    <div className="flex items-center gap-3 pt-5 pb-1 pl-0.5">
+      <input
+        readOnly
+        value={link}
+        aria-label="Public link"
+        onFocus={(event) => event.target.select()}
+        className="h-9 min-w-0 flex-1 rounded-md border border-line bg-box px-3 text-[13px] outline-none focus:border-whisper"
+      />
+      <button
+        type="button"
+        onClick={copy}
+        className={appButton({ tone: "spark", className: "w-26" })}
+      >
+        {isCopied ? <TickIcon /> : <CopyIcon />}
+        {isCopied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+function ShareButton({
+  checkId,
+  shareToken,
+}: Pick<Props, "checkId" | "shareToken">) {
+  const [isOpen, setIsOpen] = useOpen("share");
+  const [isShared, setIsShared] = useState(shareToken !== null);
+  const [token, setToken] = useState(shareToken);
+  const [isPending, startTransition] = useTransition();
+
+  function toggle(next: boolean) {
+    startTransition(async () => {
+      const result = await setShared(checkId, next);
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      if (result.token) setToken(result.token);
+      setIsShared(next);
+    });
+  }
+
+  const link = token && isOpen ? `${window.location.origin}/s/${token}` : "";
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className={appButton({ tone: "spark" })}
+      >
+        <ShareIcon /> Share
+      </button>
+      <AppDialog
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        title="Share this check"
+        text="Anyone with the link can see your idea, the sites and the quotes. Turn it off and the page is gone."
+      >
+        <label className="flex items-center justify-between gap-4 border-t border-line pt-5">
           Public link
           <Switch
-            checked={token !== null}
+            className="data-[state=checked]:bg-spark data-[state=unchecked]:bg-line"
+            checked={isShared}
             disabled={isPending}
             onCheckedChange={toggle}
           />
         </label>
-        {token && (
-          <div className="flex gap-2">
-            <input
-              readOnly
-              value={link}
-              aria-label="Public link"
-              onFocus={(event) => event.target.select()}
-              className="h-11 min-w-0 flex-1 border-2 border-ink px-3 font-mono text-sm"
-            />
-            <button
-              type="button"
-              onClick={copy}
-              className={offsetButton({ tone: "dark" })}
-            >
-              {copied ? (
-                <Check className="size-4" />
-              ) : (
-                <Copy className="size-4" />
-              )}
-              {copied ? "Copied" : "Copy"}
-            </button>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
+        <Expand open={isShared && link !== ""}>
+          <CopyLink link={link} />
+        </Expand>
+      </AppDialog>
+    </>
   );
 }
 
 export function CheckActions(props: Props) {
   const { checkId, ideaId, signedIn, shareToken } = props;
-  const [saved, setSavedState] = useState(props.saved);
   const [watching, setWatchingState] = useState(props.watching);
   const [isPending, startTransition] = useTransition();
-
-  if (!signedIn) {
-    return (
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href={`/sign-in?next=/check/${checkId}`}
-          className={offsetButton()}
-        >
-          <Bookmark className="size-4" /> Sign in to save it
-        </Link>
-        <ShareDialog checkId={checkId} shareToken={shareToken} />
-      </div>
-    );
-  }
-
-  function toggleSaved() {
-    startTransition(async () => {
-      const result = await setSaved(ideaId, !saved);
-      if (result.error) toast.error(result.error);
-      else setSavedState(!saved);
-    });
-  }
 
   function toggleWatching() {
     startTransition(async () => {
@@ -135,40 +122,29 @@ export function CheckActions(props: Props) {
         return;
       }
       setWatchingState(!watching);
-      if (!watching) {
-        setSavedState(true);
-        toast.success("We'll check again every week and tell you.");
-      }
+      if (!watching) toast.success("We'll check it again every week.");
     });
   }
 
   return (
-    <div className="flex flex-wrap gap-3">
-      <button
-        type="button"
-        onClick={toggleSaved}
-        disabled={isPending}
-        aria-pressed={saved}
-        className={offsetButton()}
-      >
-        <Bookmark className="size-4" fill={saved ? "currentColor" : "none"} />
-        {saved ? "Saved" : "Save"}
-      </button>
-      <button
-        type="button"
-        onClick={toggleWatching}
-        disabled={isPending}
-        aria-pressed={watching}
-        className={offsetButton({ tone: watching ? "green" : "light" })}
-      >
-        {watching ? (
-          <BellRing className="size-4" />
-        ) : (
-          <Bell className="size-4" />
-        )}
-        {watching ? "Watching" : "Tell me about new ones"}
-      </button>
-      <ShareDialog checkId={checkId} shareToken={shareToken} />
-    </div>
+    <>
+      {signedIn ? (
+        <button
+          type="button"
+          onClick={toggleWatching}
+          disabled={isPending}
+          aria-pressed={watching}
+          className={appButton({ tone: watching ? "spark" : "plain" })}
+        >
+          <EyeIcon />
+          {watching ? "Watching" : "Watch"}
+        </button>
+      ) : (
+        <Link href={`/sign-in?next=/check/${checkId}`} className={appButton()}>
+          Sign in to keep it
+        </Link>
+      )}
+      <ShareButton checkId={checkId} shareToken={shareToken} />
+    </>
   );
 }

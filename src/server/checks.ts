@@ -1,9 +1,20 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+} from "drizzle-orm";
 import { db } from "@/db";
 import { alerts, checks, events, ideas, removals, sites } from "@/db/schema";
 import { applyEvent, emptyCheck, type StoredEvent } from "@/lib/check-state";
+import type { Rival } from "@/lib/idea-item";
 import { ownedBy, type Viewer } from "./viewer";
 
 type EventRow = typeof events.$inferSelect;
@@ -44,14 +55,23 @@ export async function loadCheckState(checkId: string) {
   return { state, lastSeq: rows.at(-1)?.seq ?? 0 };
 }
 
+export async function isCheckOver(checkId: string): Promise<boolean> {
+  const [check] = await db
+    .select({ status: checks.status })
+    .from(checks)
+    .where(eq(checks.id, checkId));
+  return check?.status !== "queued" && check?.status !== "running";
+}
+
+export const hiddenHosts = db
+  .select({ host: removals.host })
+  .from(removals)
+  .where(eq(removals.state, "hidden"));
+
 export async function hideRemovedSites(
   state: Awaited<ReturnType<typeof loadCheckState>>["state"],
 ) {
-  const hidden = await db
-    .select({ host: removals.host })
-    .from(removals)
-    .where(eq(removals.state, "hidden"));
-  const hosts = new Set(hidden.map((row) => row.host));
+  const hosts = new Set((await hiddenHosts).map((row) => row.host));
   return {
     ...state,
     sites: state.sites.filter((site) => !hosts.has(site.host)),
@@ -73,21 +93,38 @@ export async function listIdeas(viewer: Viewer) {
   return [...latest.values()];
 }
 
-export async function countMatches(checkIds: string[]) {
-  const counts = new Map<string, { same: number; part: number }>();
-  if (checkIds.length === 0) return counts;
+export async function findRivals(checkIds: string[]) {
+  const found = new Map<
+    string,
+    { same: number; part: number; closest: Rival[] }
+  >();
+  if (checkIds.length === 0) return found;
 
   const rows = await db
-    .select({ checkId: sites.checkId, match: sites.match, value: count() })
+    .select({
+      checkId: sites.checkId,
+      match: sites.match,
+      name: sites.name,
+      host: sites.host,
+      url: sites.url,
+      picture: sites.screenshot,
+    })
     .from(sites)
-    .where(inArray(sites.checkId, checkIds))
-    .groupBy(sites.checkId, sites.match);
-  for (const { checkId, match, value } of rows) {
-    const entry = counts.get(checkId) ?? { same: 0, part: 0 };
-    if (match === "same" || match === "part") entry[match] = value;
-    counts.set(checkId, entry);
+    .where(
+      and(
+        inArray(sites.checkId, checkIds),
+        inArray(sites.match, ["same", "part"]),
+      ),
+    )
+    .orderBy(desc(sites.match), asc(sites.position));
+
+  for (const { checkId, match, ...rival } of rows) {
+    const entry = found.get(checkId) ?? { same: 0, part: 0, closest: [] };
+    entry[match === "same" ? "same" : "part"] += 1;
+    if (entry.closest.length < 4) entry.closest.push(rival);
+    found.set(checkId, entry);
   }
-  return counts;
+  return found;
 }
 
 export async function listUnseenAlerts(viewer: Viewer) {

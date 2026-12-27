@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/common/link";
 import { PeekingCat } from "@/components/common/cat";
 import { CatPattern } from "@/components/common/cat-pattern";
 

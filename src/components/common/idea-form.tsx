@@ -1,20 +1,26 @@
 "use client";
 
-import { ArrowRight, LoaderCircle } from "lucide-react";
-import { useActionState, useId } from "react";
+import { useId } from "react";
+import { useStartCheck } from "@/lib/use-start-check";
 import { cn } from "@/lib/utils";
-import { startCheck } from "@/server/actions";
+import { ArrowIcon, YarnIcon } from "./icons";
 
 const EXAMPLE = "an app that splits bills";
 
 export function IdeaForm({
   id,
+  typed,
+  autoFocus,
+  note = "Takes about a minute and a half. You only need an account to save it.",
   className,
 }: {
   id?: string;
+  typed?: string;
+  autoFocus?: boolean;
+  note?: string;
   className?: string;
 }) {
-  const [result, submit, isPending] = useActionState(startCheck, {});
+  const { result, submit, isPending } = useStartCheck();
   const inputId = useId();
   const noteId = useId();
 
@@ -33,7 +39,8 @@ export function IdeaForm({
           type="text"
           maxLength={400}
           autoComplete="off"
-          defaultValue={result.typed?.idea}
+          defaultValue={result.typed?.idea ?? typed}
+          autoFocus={autoFocus}
           placeholder={EXAMPLE}
           aria-label="I want to build"
           aria-describedby={noteId}
@@ -45,11 +52,7 @@ export function IdeaForm({
           className="flex shrink-0 items-center gap-2 bg-ink px-4 font-medium text-sheet transition-colors hover:bg-graphite disabled:opacity-70 sm:px-7"
         >
           Check it
-          {isPending ? (
-            <LoaderCircle className="size-5 animate-spin" />
-          ) : (
-            <ArrowRight className="size-5 max-sm:hidden" />
-          )}
+          {isPending ? <YarnIcon /> : <ArrowIcon className="max-sm:hidden" />}
         </button>
       </div>
       <p
@@ -61,8 +64,7 @@ export function IdeaForm({
             "mx-auto w-fit border-2 border-ink bg-claw-pale px-3 py-1.5",
         )}
       >
-        {result.error ??
-          "Takes about a minute and a half. You only need an account to save it."}
+        {result.error ?? note}
       </p>
     </form>
   );

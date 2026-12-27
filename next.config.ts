@@ -1,23 +1,36 @@
 import type { NextConfig } from "next";
+import { findLocalHosts } from "./src/lib/local-network";
+
+const headers = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  },
+];
+
+if (process.env.NODE_ENV === "production") {
+  headers.push(
+    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    {
+      key: "Strict-Transport-Security",
+      value: "max-age=63072000; includeSubDomains",
+    },
+  );
+}
 
 const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   devIndicators: false,
+  allowedDevOrigins: findLocalHosts(),
   turbopack: { root: import.meta.dirname },
   serverExternalPackages: ["postgres", "playwright-core"],
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "DENY" },
-        ],
-      },
-    ];
-  },
+  experimental: { serverActions: { bodySizeLimit: "20kb" } },
+  headers: async () => [{ source: "/(.*)", headers }],
 };
 
 export default config;

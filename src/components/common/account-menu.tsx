@@ -1,43 +1,55 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
+import { AppMenuContent, AppMenuItem } from "./app-menu";
+import { CatFlapIcon, ClosedEyeIcon, LensIcon } from "./icons";
+import { Link } from "./link";
+import { useVisit } from "./page-cat";
 
-export function AccountMenu({ name, email }: { name: string; email: string }) {
-  const router = useRouter();
+export function AccountMenu({
+  email,
+  className,
+  children,
+  ...place
+}: {
+  email: string;
+  className: string;
+  children: React.ReactNode;
+} & Pick<React.ComponentProps<typeof AppMenuContent>, "side" | "align">) {
+  const visit = useVisit();
 
   async function signOut() {
     await authClient.signOut();
-    router.push("/");
-    router.refresh();
+    visit("/", true);
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label="Account"
-        className="size-9 rounded-full bg-eye font-poster text-xl font-medium text-ink"
-      >
-        {(name || email).charAt(0)}
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger aria-label="Your account" className={className}>
+        {children}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="truncate font-normal">
+      <AppMenuContent {...place}>
+        <p className="mb-1 truncate border-b border-line px-2.5 pt-1.5 pb-2.5 text-[13px] text-whisper">
           {email}
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => router.push("/ideas")}>
-          My ideas
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={signOut}>Sign out</DropdownMenuItem>
-      </DropdownMenuContent>
+        </p>
+        <AppMenuItem asChild>
+          <Link href="/how-it-works">
+            <LensIcon /> How it works
+          </Link>
+        </AppMenuItem>
+        <AppMenuItem asChild>
+          <Link href="/privacy">
+            <ClosedEyeIcon /> Privacy
+          </Link>
+        </AppMenuItem>
+        <AppMenuItem onSelect={signOut}>
+          <CatFlapIcon /> Sign out
+        </AppMenuItem>
+      </AppMenuContent>
     </DropdownMenu>
   );
 }

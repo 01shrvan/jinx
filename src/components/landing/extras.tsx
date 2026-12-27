@@ -1,9 +1,9 @@
 "use client";
 
-import { Bell, BellRing, Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { ComplaintCard } from "@/components/common/complaint-card";
 import { SlantedPair } from "@/components/common/comic";
+import { CopyIcon, EyeIcon, TickIcon } from "@/components/common/icons";
 import { offsetButton } from "@/components/common/offset-button";
 import { Panel } from "@/components/common/panel";
 import { Switch } from "@/components/ui/switch";
@@ -70,14 +70,10 @@ function WatchCard() {
         onClick={() => setIsWatching(!isWatching)}
         className={offsetButton({
           size: "small",
-          tone: isWatching ? "green" : "light",
+          tone: isWatching ? "bright" : "light",
         })}
       >
-        {isWatching ? (
-          <BellRing className="size-4" />
-        ) : (
-          <Bell className="size-4" />
-        )}
+        <EyeIcon />
         {isWatching ? "Watching" : "Tell me about new ones"}
       </button>
     </div>
@@ -104,7 +100,7 @@ function VerdictCard() {
         onClick={copy}
         className="mt-5 flex items-center gap-2 text-sm text-sheet/70 transition-colors hover:text-sheet"
       >
-        {isCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
+        {isCopied ? <TickIcon /> : <CopyIcon />}
         {isCopied ? "Copied" : "Copy this"}
       </button>
     </div>

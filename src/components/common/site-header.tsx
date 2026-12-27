@@ -1,33 +1,60 @@
-import Link from "next/link";
+import { Link } from "@/components/common/link";
 import { BRAND } from "@/lib/brand";
+import { HOME } from "@/lib/next-path";
 import { getViewer } from "@/server/viewer";
 import { AccountMenu } from "./account-menu";
-import { CatMark } from "./cat";
-import { CatPattern } from "./cat-pattern";
+import { UserCat } from "./user-cat";
+import { Ears, Eyes, Tail } from "./cat-body";
 import { IdeaLink } from "./idea-link";
-import { NavLinks } from "./nav-links";
+import { LookAround } from "./look-around";
 
 export async function SiteHeader() {
   const { user } = await getViewer();
+  const links = user
+    ? [{ href: "/ideas", label: "My ideas" }]
+    : [
+        { href: "/how-it-works", label: "How it works" },
+        { href: "/ideas", label: "My ideas" },
+        { href: "/sign-in", label: "Sign in" },
+      ];
 
   return (
-    <header className="sticky top-0 z-40 h-16 bg-ink text-sheet">
-      <CatPattern />
-      <div className="relative flex h-full items-center gap-4 px-5 md:px-10">
-        <Link
-          href="/"
-          className="mr-auto flex items-center gap-2"
-          aria-label={`${BRAND} home`}
-        >
-          <CatMark className="size-8" />
-          <span className="font-poster text-[28px] leading-none font-semibold tracking-[-0.03em]">
-            {BRAND}
-          </span>
-        </Link>
-        <NavLinks signedIn={user !== null} />
-        <IdeaLink />
-        {user && <AccountMenu name={user.name} email={user.email} />}
-      </div>
+    <header className="pointer-events-none fixed inset-x-0 top-6 z-40 flex justify-center px-4">
+      <LookAround className="pointer-events-auto relative text-sheet sticker">
+        <Ears />
+        <Tail />
+        <nav className="relative flex h-14 items-center gap-1 rounded-full bg-ink pr-2 pl-4.5 text-[15px] whitespace-nowrap max-sm:gap-0 max-sm:pl-4">
+          <Link
+            href={user ? HOME : "/"}
+            aria-label={`${BRAND} home`}
+            className="mr-1 flex items-center gap-3 sm:mr-2 md:mr-8"
+          >
+            <Eyes />
+            <span className="font-poster text-[22px] font-semibold tracking-[-0.02em] max-[420px]:sr-only">
+              {BRAND}
+            </span>
+          </Link>
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className={`rounded-full px-3.5 py-2 text-sheet/75 transition-colors hover:bg-sheet/12 hover:text-sheet max-sm:px-2.5 ${href === "/how-it-works" ? "max-sm:hidden" : ""}`}
+            >
+              {label}
+            </Link>
+          ))}
+          <IdeaLink />
+          {user && (
+            <AccountMenu
+              email={user.email}
+              align="end"
+              className="ml-1.5 rounded-full border-2 border-eye transition-transform duration-300 ease-settle hover:scale-108"
+            >
+              <UserCat seed={user.id} className="size-8.5 rounded-full" />
+            </AccountMenu>
+          )}
+        </nav>
+      </LookAround>
     </header>
   );
 }

@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { LensIcon } from "@/components/common/icons";
 import type { CheckSite } from "@/lib/check-state";
 import {
   KNOWN_RIVALS,
@@ -61,7 +61,7 @@ export function PlanPanel() {
             key={search}
             className="flex items-center gap-2 rounded-full bg-smoke px-3 py-1.5 text-sm"
           >
-            <Search className="size-3.5 text-pencil" /> {search}
+            <LensIcon className="size-3.5 text-pencil" /> {search}
           </li>
         ))}
       </ul>

@@ -37,7 +37,7 @@ export function PageShell({
   return (
     <main
       className={cn(
-        "mx-auto w-full max-w-[1180px] px-5 pt-14 pb-28 md:pt-20 md:pb-36",
+        "mx-auto w-full max-w-[1180px] px-5 pt-34 pb-28 md:pt-40 md:pb-36",
         className,
       )}
     >

@@ -1,8 +1,11 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { cookies } from "next/headers";
 import { Toaster } from "sonner";
-import { SiteFooter } from "@/components/common/site-footer";
-import { SiteHeader } from "@/components/common/site-header";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import { PageCat } from "@/components/common/page-cat";
 import { BRAND, PROMISE, TAGLINE } from "@/lib/brand";
+import { parseTheme, THEME_COOKIE } from "@/lib/themes";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -12,20 +15,33 @@ export const metadata: Metadata = {
   description: PROMISE,
 };
 
-export const viewport: Viewport = { themeColor: "#2b8d54" };
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+
   return (
-    <html lang="en" className={fontVariables}>
-      <body className="flex min-h-dvh flex-col">
-        <SiteHeader />
-        <div className="flex-1">{children}</div>
-        <SiteFooter />
-        <Toaster position="top-center" />
+    <html
+      lang="en"
+      data-theme={theme}
+      data-scroll-behavior="smooth"
+      className={`${fontVariables} scroll-smooth`}
+    >
+      <body>
+        <NuqsAdapter>
+          <ThemeProvider initial={theme}>
+            <PageCat>{children}</PageCat>
+          </ThemeProvider>
+        </NuqsAdapter>
+        <Toaster
+          position="bottom-center"
+          toastOptions={{
+            className:
+              "!rounded-none !border-2 !border-ink !bg-sheet !font-sans !text-[15px] !text-ink !shadow-[-4px_4px_0_0_var(--ink)]",
+          }}
+        />
       </body>
     </html>
   );

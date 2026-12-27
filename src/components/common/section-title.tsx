@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/common/link";
 import { CatFace, type CatMood } from "@/components/common/cat";
 import { offsetButton } from "@/components/common/offset-button";
 import type { AgentName } from "@/engine/check";

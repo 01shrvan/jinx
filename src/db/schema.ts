@@ -224,6 +224,7 @@ export const removals = pgTable(
     host: text("host").notNull(),
     email: text("email").notNull(),
     message: text("message").notNull(),
+    addressHash: text("address_hash"),
     state: text("state")
       .$type<"open" | "hidden" | "declined">()
       .notNull()

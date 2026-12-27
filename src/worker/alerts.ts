@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { db } from "../db";
 import { alerts, checks, ideas, sites, user } from "../db/schema";
 import { BRAND } from "../lib/brand";
+import { canSendMail, sendMail } from "../lib/mail";
 
 type NewRival = typeof alerts.$inferSelect;
 
@@ -40,8 +41,7 @@ export async function findNewRivals(
 }
 
 export async function emailNewRivals(ideaId: string) {
-  const { RESEND_API_KEY, ALERT_FROM, BETTER_AUTH_URL } = process.env;
-  if (!RESEND_API_KEY || !ALERT_FROM) return;
+  if (!canSendMail()) return;
 
   const unsent = await db
     .select()
@@ -51,31 +51,19 @@ export async function emailNewRivals(ideaId: string) {
     .select({ email: user.email, idea: ideas.text })
     .from(ideas)
     .innerJoin(user, eq(user.id, ideas.userId))
-    .where(eq(ideas.id, ideaId));
+    .where(and(eq(ideas.id, ideaId), eq(user.emailVerified, true)));
   if (!owner || unsent.length === 0) return;
 
   const lines = unsent.map((alert) => {
     const quote = alert.quote ? `\n"${alert.quote}"` : "";
     return `${alert.name}\n${alert.url}${quote}`;
   });
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${RESEND_API_KEY}`,
-      "content-type": "application/json",
-      "idempotency-key": unsent
-        .map((alert) => alert.id)
-        .join("-")
-        .slice(0, 256),
-    },
-    body: JSON.stringify({
-      from: ALERT_FROM,
-      to: owner.email,
-      subject: `${BRAND} | someone new is doing your idea`,
-      text: `Your idea: ${owner.idea}\n\n${lines.join("\n\n")}\n\nSee it here: ${BETTER_AUTH_URL}/ideas`,
-    }),
+  await sendMail({
+    to: owner.email,
+    subject: `${BRAND} | someone new is doing your idea`,
+    text: `Your idea: ${owner.idea}\n\n${lines.join("\n\n")}\n\nSee it here: ${process.env.BETTER_AUTH_URL}/ideas?view=new`,
+    key: unsent.map((alert) => alert.id).join("-"),
   });
-  if (!response.ok) throw new Error(`Email failed with ${response.status}`);
 
   await db
     .update(alerts)

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/common/link";
 import { BRAND, TAGLINE } from "@/lib/brand";
 import { CatMark } from "./cat";
 import { CatPattern } from "./cat-pattern";

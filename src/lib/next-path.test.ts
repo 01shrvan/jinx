@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { safeNextPath } from "./next-path";
+import { HOME, safeNextPath } from "./next-path";
 
 test("paths inside the site are kept", () => {
   assert.equal(safeNextPath("/check/4ef49c7b-c3a6"), "/check/4ef49c7b-c3a6");
 });
 
-test("anything that leaves the site goes to My ideas", () => {
+test("anything that leaves the site goes home", () => {
   for (const value of [
     undefined,
     ["/a", "/b"],
@@ -16,6 +16,6 @@ test("anything that leaves the site goes to My ideas", () => {
     "/\tevil",
     "javascript:alert(1)",
   ]) {
-    assert.equal(safeNextPath(value), "/ideas");
+    assert.equal(safeNextPath(value), HOME);
   }
 });

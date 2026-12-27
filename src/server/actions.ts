@@ -9,12 +9,12 @@ import { db } from "@/db";
 import { alerts, checks, ideas, removals, sites } from "@/db/schema";
 import { deleteScreenshots } from "@/lib/screenshots";
 import { findOwnCheck } from "./checks";
-import { findLimit, hashAddress } from "./limits";
+import { findLimit, hasAskedTooOften, hashAddress } from "./limits";
 import { ensureVisitor, getViewer, ownedBy } from "./viewer";
 
 export type FormResult = {
   error?: string;
-  sent?: boolean;
+  path?: string;
   typed?: Record<string, string>;
 };
 
@@ -67,7 +67,8 @@ export async function startCheck(
   if (!("checkId" in result) || !result.checkId) {
     return { ...result, typed: typedIn(form) };
   }
-  redirect(`/check/${result.checkId}`);
+  revalidatePath("/ideas", "layout");
+  return { path: `/check/${result.checkId}` };
 }
 
 export async function checkAgain(ideaId: string): Promise<FormResult> {
@@ -93,7 +94,8 @@ export async function checkAgain(ideaId: string): Promise<FormResult> {
   });
 
   if (!("checkId" in result) || !result.checkId) return result;
-  redirect(`/check/${result.checkId}`);
+  revalidatePath("/ideas", "layout");
+  return { path: `/check/${result.checkId}` };
 }
 
 export async function setSaved(ideaId: string, saved: boolean) {
@@ -103,7 +105,7 @@ export async function setSaved(ideaId: string, saved: boolean) {
     .update(ideas)
     .set({ saved, userId: viewer.user.id })
     .where(and(eq(ideas.id, idSchema.parse(ideaId)), ownedBy(viewer)));
-  revalidatePath("/ideas");
+  revalidatePath("/ideas", "layout");
   return {};
 }
 
@@ -119,7 +121,7 @@ export async function setWatching(ideaId: string, watching: boolean) {
       ...(watching ? { saved: true } : {}),
     })
     .where(and(eq(ideas.id, idSchema.parse(ideaId)), ownedBy(viewer)));
-  revalidatePath("/ideas");
+  revalidatePath("/ideas", "layout");
   return {};
 }
 
@@ -136,7 +138,7 @@ export async function deleteIdea(ideaId: string) {
     .where(own);
   await db.delete(ideas).where(own);
   await deleteScreenshots(pictures.flatMap((picture) => picture.id ?? []));
-  revalidatePath("/ideas");
+  revalidatePath("/ideas", "layout");
 }
 
 export async function setShared(
@@ -165,7 +167,7 @@ export async function markAlertsSeen() {
     .update(alerts)
     .set({ seenAt: new Date() })
     .where(inArray(alerts.ideaId, own));
-  revalidatePath("/ideas");
+  revalidatePath("/ideas", "layout");
 }
 
 const removalSchema = z.object({
@@ -196,6 +198,13 @@ export async function askForRemoval(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message, typed: typedIn(form) };
   }
-  await db.insert(removals).values(parsed.data);
-  return { sent: true };
+  const addressHash = await hashAddress();
+  if (await hasAskedTooOften(addressHash, parsed.data.email)) {
+    return {
+      error: "You've sent a few of these today. We'll get to them first.",
+      typed: typedIn(form),
+    };
+  }
+  await db.insert(removals).values({ ...parsed.data, addressHash });
+  redirect("/removal?sent=true");
 }

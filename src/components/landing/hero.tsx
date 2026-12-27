@@ -11,13 +11,13 @@ import { Wordmark } from "./wordmark";
 
 export function Hero() {
   return (
-    <LookAround className="flex h-[calc(100svh-4rem)] min-h-[720px] flex-col">
+    <LookAround className="flex h-svh min-h-[760px] flex-col">
       <section className="relative min-h-0 flex-1 overflow-hidden bg-moss">
         <Sunlight className="absolute inset-0 size-full" />
         <div className="absolute inset-0 speed-lines text-moss-deep/45" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 halftone [mask-image:linear-gradient(to_top,black,transparent)] text-ink/35" />
         <SiteFan />
-        <div className="relative mx-auto flex max-w-[1000px] flex-col items-center px-5 pt-6 md:pt-7">
+        <div className="relative mx-auto flex max-w-[1000px] flex-col items-center px-5 pt-26 md:pt-27">
           <h1 className="text-center font-poster text-[28px] leading-tight font-medium tracking-[-0.02em] text-balance text-sheet md:text-[38px]">
             <span className="sr-only">{BRAND}. </span>
             Had an idea? See who said it first.

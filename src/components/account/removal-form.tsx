@@ -1,20 +1,22 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useActionState } from "react";
 import { Field, fieldStyle, FormError } from "@/components/common/field";
+import { YarnIcon } from "@/components/common/icons";
 import { offsetButton } from "@/components/common/offset-button";
+import { useOpen } from "@/lib/use-open";
 import { cn } from "@/lib/utils";
 import { askForRemoval } from "@/server/actions";
 
 export function RemovalForm() {
   const [result, submit, isPending] = useActionState(askForRemoval, {});
+  const [isSent] = useOpen("sent");
 
-  if (result.sent) {
+  if (isSent) {
     return (
       <p
         role="status"
-        className="font-poster text-2xl leading-snug font-medium"
+        className="arrive font-poster text-2xl leading-snug font-medium"
       >
         We have your request. We&apos;ll reply to your email.
       </p>
@@ -58,7 +60,7 @@ export function RemovalForm() {
           className: "h-12 justify-self-start px-6",
         })}
       >
-        {isPending && <LoaderCircle className="size-4 animate-spin" />}
+        {isPending && <YarnIcon />}
         Send request
       </button>
     </form>

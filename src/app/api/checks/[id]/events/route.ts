@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { findOwnCheck, readEvents, toStoredEvent } from "@/server/checks";
+import {
+  findOwnCheck,
+  isCheckOver,
+  readEvents,
+  toStoredEvent,
+} from "@/server/checks";
 import { getViewer } from "@/server/viewer";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +13,7 @@ export const maxDuration = 60;
 const STREAM_TIME = 55_000;
 const POLL_EVERY = 350;
 
+const seqSchema = z.coerce.number().int().min(0).max(1_000_000).catch(0);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function GET(
@@ -20,25 +26,31 @@ export async function GET(
     : null;
   if (!own) return new Response("Not found", { status: 404 });
 
-  const after =
+  const checkId = own.check.id;
+  let lastSeq = seqSchema.parse(
     request.headers.get("last-event-id") ??
-    new URL(request.url).searchParams.get("after");
-  let lastSeq = Number(after) || 0;
+      new URL(request.url).searchParams.get("after"),
+  );
+  if (await isCheckOver(checkId)) {
+    const missed = await readEvents(checkId, lastSeq);
+    if (missed.length === 0) return new Response(null, { status: 204 });
+  }
+
   const endsAt = Date.now() + STREAM_TIME;
   const encoder = new TextEncoder();
-
   const stream = new ReadableStream({
     async start(controller) {
       controller.enqueue(encoder.encode("retry: 500\n\n"));
       while (!request.signal.aborted && Date.now() < endsAt) {
-        const rows = await readEvents(own.check.id, lastSeq);
-        for (const row of rows) {
+        const isOver = await isCheckOver(checkId);
+        for (const row of await readEvents(checkId, lastSeq)) {
           lastSeq = row.seq;
           const data = JSON.stringify(toStoredEvent(row));
           controller.enqueue(
             encoder.encode(`id: ${row.seq}\ndata: ${data}\n\n`),
           );
         }
+        if (isOver) break;
         await pause(POLL_EVERY);
       }
       if (!request.signal.aborted) controller.close();
