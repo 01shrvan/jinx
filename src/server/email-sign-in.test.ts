@@ -8,7 +8,7 @@ import { emailSignIn } from "./email-sign-in";
 const person = {
   name: "asha",
   email: "asha@example.com",
-  password: "a-long-password",
+  password: "Blue@Chair42",
 };
 
 function setUp() {
@@ -57,4 +57,14 @@ test("a made up link confirms nothing", async () => {
   await auth.api.signUpEmail({ body: person });
   await assert.rejects(auth.api.verifyEmail({ query: { token: "made-up" } }));
   assert.equal(await isConfirmed(), false);
+});
+
+test("the server refuses a weak password", async () => {
+  const { auth, outbox } = setUp();
+  for (const password of ["alllowercase", "Asha@Asha123"])
+    await assert.rejects(
+      auth.api.signUpEmail({ body: { ...person, password } }),
+      /password/i,
+    );
+  assert.equal(outbox.length, 0);
 });

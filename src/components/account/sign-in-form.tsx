@@ -5,9 +5,11 @@ import { Expand } from "@/components/common/expand";
 import { ClosedEyeIcon, EyeIcon, YarnIcon } from "@/components/common/icons";
 import { useVisit } from "@/components/common/page-cat";
 import { authClient } from "@/lib/auth-client";
+import { isStrongPassword } from "@/lib/password";
 import { useOpen } from "@/lib/use-open";
 import { cn } from "@/lib/utils";
 import { keepVisitorIdeas } from "@/server/account";
+import { PasswordRules } from "./password-rules";
 
 const INPUT =
   "h-11 w-full rounded-lg border border-sheet/16 bg-sheet/5 px-3.5 text-[15px] transition-colors smooth outline-none placeholder:text-sheet/30 focus:border-eye";
@@ -21,7 +23,12 @@ function friendlyError(code: string | undefined, status: number): string {
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
       return "You already have an account with this email. Sign in instead.";
     case "PASSWORD_TOO_SHORT":
-      return "Use at least 10 characters for the password.";
+    case "PASSWORD_TOO_WEAK":
+      return "The password still needs the parts below that aren't ticked.";
+    case "PASSWORD_COMPROMISED":
+      return "That password has turned up in a leak. Pick a different one.";
+    case "PASSWORD_HAS_EMAIL":
+      return "Don't put your email name in the password.";
     case "INVALID_EMAIL":
       return "That email doesn't look right.";
     default:
@@ -43,13 +50,17 @@ export function SignInForm({
   const [error, setError] = useState<string | null>(notice);
   const [isPending, setIsPending] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [password, setPassword] = useState("");
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email")).trim();
-    const password = String(form.get("password"));
 
+    if (isNew && !isStrongPassword(password)) {
+      setError("The password still needs the parts below that aren't ticked.");
+      return;
+    }
     setIsPending(true);
     setError(null);
     const callbackURL = `/welcome?next=${encodeURIComponent(nextPath)}`;
@@ -93,25 +104,30 @@ export function SignInForm({
         </label>
         <div className="grid gap-2 text-sm">
           <label htmlFor="password">Password</label>
-          <div className="relative">
-            <input
-              id="password"
-              name="password"
-              type={isVisible ? "text" : "password"}
-              required
-              minLength={isNew ? 10 : undefined}
-              autoComplete={isNew ? "new-password" : "current-password"}
-              placeholder={isNew ? "At least 10 characters" : undefined}
-              className={cn(INPUT, "pr-12")}
-            />
-            <button
-              type="button"
-              onClick={() => setIsVisible(!isVisible)}
-              aria-label={isVisible ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-0 grid w-11 place-items-center text-lg text-sheet/50 transition-colors hover:text-sheet"
-            >
-              {isVisible ? <ClosedEyeIcon /> : <EyeIcon />}
-            </button>
+          <div>
+            <div className="relative">
+              <input
+                id="password"
+                name="password"
+                type={isVisible ? "text" : "password"}
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete={isNew ? "new-password" : "current-password"}
+                className={cn(INPUT, "pr-12")}
+              />
+              <button
+                type="button"
+                onClick={() => setIsVisible(!isVisible)}
+                aria-label={isVisible ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center text-lg text-sheet/50 transition-colors hover:text-sheet"
+              >
+                {isVisible ? <ClosedEyeIcon /> : <EyeIcon />}
+              </button>
+            </div>
+            <Expand open={isNew}>
+              <PasswordRules password={password} />
+            </Expand>
           </div>
         </div>
         <div>
