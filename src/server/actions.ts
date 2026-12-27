@@ -6,12 +6,26 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { alerts, checks, ideas, removals } from "@/db/schema";
+import { alerts, checks, ideas, removals, sites } from "@/db/schema";
+import { deleteScreenshots } from "@/lib/screenshots";
 import { findOwnCheck } from "./checks";
 import { findLimit, hashAddress } from "./limits";
 import { ensureVisitor, getViewer, ownedBy } from "./viewer";
 
-export type FormResult = { error?: string; sent?: boolean };
+export type FormResult = {
+  error?: string;
+  sent?: boolean;
+  typed?: Record<string, string>;
+};
+
+function typedIn(form: FormData): Record<string, string> {
+  return Object.fromEntries(
+    [...form].filter(
+      (entry): entry is [string, string] =>
+        typeof entry[1] === "string" && !entry[0].startsWith("$"),
+    ),
+  );
+}
 
 const ideaSchema = z
   .string()
@@ -25,7 +39,9 @@ export async function startCheck(
   form: FormData,
 ): Promise<FormResult> {
   const parsed = ideaSchema.safeParse(form.get("idea"));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message, typed: typedIn(form) };
+  }
 
   const visitor = await ensureVisitor();
   const { user } = await getViewer();
@@ -48,7 +64,9 @@ export async function startCheck(
     return { checkId: check?.id };
   });
 
-  if (!("checkId" in result) || !result.checkId) return result;
+  if (!("checkId" in result) || !result.checkId) {
+    return { ...result, typed: typedIn(form) };
+  }
   redirect(`/check/${result.checkId}`);
 }
 
@@ -106,10 +124,18 @@ export async function setWatching(ideaId: string, watching: boolean) {
 }
 
 export async function deleteIdea(ideaId: string) {
-  const viewer = await getViewer();
-  await db
-    .delete(ideas)
-    .where(and(eq(ideas.id, idSchema.parse(ideaId)), ownedBy(viewer)));
+  const own = and(
+    eq(ideas.id, idSchema.parse(ideaId)),
+    ownedBy(await getViewer()),
+  );
+  const pictures = await db
+    .select({ id: sites.screenshot })
+    .from(sites)
+    .innerJoin(checks, eq(checks.id, sites.checkId))
+    .innerJoin(ideas, eq(ideas.id, checks.ideaId))
+    .where(own);
+  await db.delete(ideas).where(own);
+  await deleteScreenshots(pictures.flatMap((picture) => picture.id ?? []));
   revalidatePath("/ideas");
 }
 
@@ -167,7 +193,9 @@ export async function askForRemoval(
   form: FormData,
 ): Promise<FormResult> {
   const parsed = removalSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message, typed: typedIn(form) };
+  }
   await db.insert(removals).values(parsed.data);
   return { sent: true };
 }

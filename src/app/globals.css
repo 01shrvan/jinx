@@ -120,6 +120,82 @@
   box-shadow: -2px 2px 0 0 var(--ink);
 }
 
+@utility speed-lines {
+  background: repeating-conic-gradient(
+    from 3deg at 50% 46%,
+    currentColor 0deg 1.4deg,
+    transparent 1.4deg 5deg,
+    currentColor 5deg 5.7deg,
+    transparent 5.7deg 11deg
+  );
+  mask-image: radial-gradient(ellipse at 50% 46%, transparent 24%, black 78%);
+}
+
+@utility follow-pointer {
+  transform: translate(
+    calc(var(--look-x, 0) * 3px),
+    calc(var(--look-y, 0) * 2px)
+  );
+  transition: transform 120ms ease-out;
+}
+
+@utility echo {
+  transform: translate(
+    calc(var(--step) * (-0.034em - var(--look-x, 0) * 0.014em)),
+    calc(var(--step) * (-0.03em - var(--look-y, 0) * 0.01em))
+  );
+  transition: transform 180ms ease-out;
+  animation: say-left 0.7s var(--settle) backwards;
+}
+
+@utility animate-tail {
+  animation: tail 3.6s ease-in-out infinite alternate;
+}
+
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes tail {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+
+@keyframes say-left {
+  from {
+    transform: translateX(-60vw);
+  }
+}
+
+@keyframes say-right {
+  from {
+    transform: translateX(60vw);
+  }
+}
+
+@keyframes slide-left {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @keyframes blink {
   0%,
   94%,

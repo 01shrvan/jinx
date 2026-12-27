@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { SiteFooter } from "@/components/common/site-footer";
+import { SiteHeader } from "@/components/common/site-header";
 import { BRAND, PROMISE, TAGLINE } from "@/lib/brand";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -19,8 +21,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={fontVariables}>
-      <body>
-        {children}
+      <body className="flex min-h-dvh flex-col">
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
         <Toaster position="top-center" />
       </body>
     </html>

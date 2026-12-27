@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { alerts, checks, events, ideas, removals, sites } from "@/db/schema";
 import { applyEvent, emptyCheck, type StoredEvent } from "@/lib/check-state";
@@ -75,15 +75,17 @@ export async function listIdeas(viewer: Viewer) {
 
 export async function countMatches(checkIds: string[]) {
   const counts = new Map<string, { same: number; part: number }>();
-  for (const checkId of checkIds) {
-    const rows = await db
-      .select({ match: sites.match })
-      .from(sites)
-      .where(eq(sites.checkId, checkId));
-    counts.set(checkId, {
-      same: rows.filter((row) => row.match === "same").length,
-      part: rows.filter((row) => row.match === "part").length,
-    });
+  if (checkIds.length === 0) return counts;
+
+  const rows = await db
+    .select({ checkId: sites.checkId, match: sites.match, value: count() })
+    .from(sites)
+    .where(inArray(sites.checkId, checkIds))
+    .groupBy(sites.checkId, sites.match);
+  for (const { checkId, match, value } of rows) {
+    const entry = counts.get(checkId) ?? { same: 0, part: 0 };
+    if (match === "same" || match === "part") entry[match] = value;
+    counts.set(checkId, entry);
   }
   return counts;
 }

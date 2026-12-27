@@ -1,0 +1,1565 @@
+{
+  "idea": "a meeting notes app that listens on my laptop without a bot joining the call",
+  "date": "2026-12-27T14:25:08.619Z",
+  "events": [
+    {
+      "type": "step",
+      "id": "plan",
+      "text": "Working out what to look for",
+      "agent": "scout"
+    },
+    {
+      "type": "plan",
+      "job": "Records and summarizes your meetings from laptop audio, with no bot joining the call",
+      "needs": [
+        {
+          "id": 1,
+          "core": true,
+          "text": "Captures audio from your laptop without a bot joining the call"
+        },
+        {
+          "id": 2,
+          "core": true,
+          "text": "Turns the captured audio into a written transcript"
+        },
+        {
+          "id": 3,
+          "core": false,
+          "text": "Produces meeting notes or a summary afterward"
+        }
+      ]
+    },
+    {
+      "type": "step",
+      "id": "plan",
+      "done": true,
+      "text": "Records and summarizes your meetings from laptop audio, with no bot joining the call",
+      "agent": "scout"
+    },
+    {
+      "type": "step",
+      "id": "web-0",
+      "text": "Searching: app that records and transcribes meetings from your computer audio without a bot",
+      "agent": "scout"
+    },
+    {
+      "type": "step",
+      "id": "web-1",
+      "text": "Searching: meeting notes tools",
+      "agent": "scout"
+    },
+    {
+      "type": "step",
+      "id": "web-2",
+      "text": "Searching: best meeting notes apps without bot",
+      "agent": "scout"
+    },
+    {
+      "type": "step",
+      "id": "web-3",
+      "text": "Searching: bot-free meeting transcription alternatives to Otter",
+      "agent": "scout"
+    },
+    {
+      "type": "step",
+      "id": "web-4",
+      "text": "Searching: bot free meeting recorder for Zoom and Google Meet",
+      "agent": "scout"
+    },
+    {
+      "type": "step",
+      "id": "web-5",
+      "text": "Searching: system audio meeting transcription software",
+      "agent": "scout"
+    },
+    {
+      "type": "step",
+      "id": "posts",
+      "text": "Looking through old launches on Hacker News",
+      "agent": "digger"
+    },
+    {
+      "type": "step",
+      "id": "code",
+      "text": "Looking through projects on GitHub",
+      "agent": "digger"
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "hellonod.app",
+        "url": "https://hellonod.app/",
+        "host": "hellonod.app",
+        "name": "Nod",
+        "state": "opening",
+        "proofs": [],
+        "source": "Launched on Hacker News in 2026",
+        "position": 0
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "speechmark.co",
+        "url": "https://www.speechmark.co/",
+        "host": "speechmark.co",
+        "name": "Speechmark",
+        "state": "opening",
+        "proofs": [],
+        "source": "Launched on Hacker News in 2026",
+        "position": 1
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "meetily.ai",
+        "url": "https://meetily.ai/",
+        "host": "meetily.ai",
+        "name": "Meetily",
+        "state": "opening",
+        "proofs": [],
+        "source": "Launched on Hacker News in 2025",
+        "position": 2
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/fastrepl/hyprnote",
+        "url": "https://github.com/fastrepl/hyprnote",
+        "host": "github.com",
+        "name": "Hyprnote",
+        "state": "opening",
+        "proofs": [],
+        "source": "Launched on Hacker News in 2025",
+        "position": 3
+      }
+    },
+    {
+      "type": "step",
+      "id": "posts",
+      "done": true,
+      "text": "Read 28 old launches on Hacker News",
+      "agent": "digger",
+      "count": 4
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/michaelwilhelmsen/humla",
+        "url": "https://github.com/michaelwilhelmsen/humla",
+        "host": "github.com",
+        "name": "humla",
+        "state": "opening",
+        "proofs": [],
+        "source": "381 stars on GitHub",
+        "position": 4
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/saurabhav88/enviouswispr",
+        "url": "https://github.com/saurabhav88/EnviousWispr",
+        "host": "github.com",
+        "name": "EnviousWispr",
+        "state": "opening",
+        "proofs": [],
+        "source": "268 stars on GitHub",
+        "position": 5
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/silverstein/minutes",
+        "url": "https://github.com/silverstein/minutes",
+        "host": "github.com",
+        "name": "minutes",
+        "state": "opening",
+        "proofs": [],
+        "source": "1,661 stars on GitHub",
+        "position": 6
+      }
+    },
+    {
+      "type": "step",
+      "id": "code",
+      "done": true,
+      "text": "Read 20 projects on GitHub",
+      "agent": "digger",
+      "count": 3
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "meetily.ai",
+        "url": "https://meetily.ai/",
+        "host": "meetily.ai",
+        "name": "Meetily",
+        "state": "open",
+        "proofs": [],
+        "source": "Launched on Hacker News in 2025",
+        "position": 2,
+        "screenshot": "2f6222cd-6fb5-461b-9607-df0fa69df7f4.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "hellonod.app",
+        "url": "https://hellonod.app/",
+        "host": "hellonod.app",
+        "name": "Nod",
+        "state": "open",
+        "proofs": [],
+        "source": "Launched on Hacker News in 2026",
+        "position": 0,
+        "screenshot": "2e0abcb1-3581-43c1-a3a1-274e6cc1d0a5.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/michaelwilhelmsen/humla",
+        "url": "https://github.com/michaelwilhelmsen/humla",
+        "host": "github.com",
+        "name": "humla",
+        "state": "open",
+        "proofs": [],
+        "source": "381 stars on GitHub",
+        "position": 4,
+        "screenshot": "81e1ce37-1dd3-421b-815b-8e8b7730d82b.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/saurabhav88/enviouswispr",
+        "url": "https://github.com/saurabhav88/EnviousWispr",
+        "host": "github.com",
+        "name": "EnviousWispr",
+        "state": "open",
+        "proofs": [],
+        "source": "268 stars on GitHub",
+        "position": 5,
+        "screenshot": "28d4c488-5b0c-4304-ad60-4e29842452bc.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "speechmark.co",
+        "url": "https://www.speechmark.co/",
+        "host": "speechmark.co",
+        "name": "Speechmark",
+        "state": "open",
+        "proofs": [],
+        "source": "Launched on Hacker News in 2026",
+        "position": 1,
+        "screenshot": "7c2fb8ef-9a1a-4c79-82f6-e1e384ddf486.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/fastrepl/hyprnote",
+        "url": "https://github.com/fastrepl/hyprnote",
+        "host": "github.com",
+        "name": "Hyprnote",
+        "state": "open",
+        "proofs": [],
+        "source": "Launched on Hacker News in 2025",
+        "position": 3,
+        "screenshot": "cccf3fbf-9acb-497c-b995-9112a173a8eb.jpg"
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-2",
+      "done": true,
+      "text": "best meeting notes apps without bot",
+      "agent": "scout",
+      "count": 0
+    },
+    {
+      "type": "step",
+      "id": "web-2-list-0",
+      "text": "Reading a list on fellow.ai",
+      "agent": "digger"
+    },
+    {
+      "type": "step",
+      "id": "web-2-list-1",
+      "text": "Reading a list on notta.ai",
+      "agent": "digger"
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/silverstein/minutes",
+        "url": "https://github.com/silverstein/minutes",
+        "host": "github.com",
+        "name": "minutes",
+        "state": "open",
+        "proofs": [],
+        "source": "1,661 stars on GitHub",
+        "position": 6,
+        "screenshot": "c6a55ca8-e335-4136-8ee2-f956222679d9.jpg"
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-2-list-1",
+      "done": true,
+      "text": "Read a list on notta.ai",
+      "agent": "digger",
+      "count": 0
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "wisprflow.ai",
+        "url": "https://wisprflow.ai/",
+        "host": "wisprflow.ai",
+        "name": "Wispr Flow",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 7
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "amie.so",
+        "url": "https://amie.so/",
+        "host": "amie.so",
+        "name": "Amie",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 8
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-3",
+      "done": true,
+      "text": "bot-free meeting transcription alternatives to Otter",
+      "agent": "scout",
+      "count": 2
+    },
+    {
+      "type": "step",
+      "id": "web-3-list-1",
+      "text": "Reading a list on wisprflow.ai",
+      "agent": "digger"
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "tldv.io",
+        "url": "https://tldv.io/",
+        "host": "tldv.io",
+        "name": "tl;dv Desktop App",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 9
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "notta.ai",
+        "url": "https://notta.ai/",
+        "host": "notta.ai",
+        "name": "Notta",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 10
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "transkriptor.com",
+        "url": "https://transkriptor.com/",
+        "host": "transkriptor.com",
+        "name": "Transkriptor",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 11
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-4",
+      "done": true,
+      "text": "bot free meeting recorder for Zoom and Google Meet",
+      "agent": "scout",
+      "count": 4
+    },
+    {
+      "type": "step",
+      "id": "web-4-list-1",
+      "text": "Reading a list on fireflies.ai",
+      "agent": "digger"
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "getnarada.app",
+        "url": "https://getnarada.app/",
+        "host": "getnarada.app",
+        "name": "Narada – Meetings Recorder",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 12
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "recmo.me",
+        "url": "https://recmo.me/",
+        "host": "recmo.me",
+        "name": "Recmo - Record & Memo",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 13
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-0",
+      "done": true,
+      "text": "app that records and transcribes meetings from your computer audio without a bot",
+      "agent": "scout",
+      "count": 6
+    },
+    {
+      "type": "step",
+      "id": "web-0-list-0",
+      "text": "Reading a list on granola.ai",
+      "agent": "digger"
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "sourceforge.net/software/product/noty",
+        "url": "https://sourceforge.net/software/product/Noty/",
+        "host": "sourceforge.net",
+        "name": "Noty",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 14
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "softwareadvice.com.au",
+        "url": "https://softwareadvice.com.au/",
+        "host": "softwareadvice.com.au",
+        "name": "AudiosTranscribe",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 15
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-5",
+      "done": true,
+      "text": "system audio meeting transcription software",
+      "agent": "scout",
+      "count": 4
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "tactiq.io",
+        "url": "https://tactiq.io/",
+        "host": "tactiq.io",
+        "name": "Tactiq",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 16
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "fireflies.ai",
+        "url": "https://fireflies.ai/",
+        "host": "fireflies.ai",
+        "name": "Fireflies.ai",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 17
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "larksuite.com",
+        "url": "https://larksuite.com/",
+        "host": "larksuite.com",
+        "name": "Lark Meeting Notes (Lark Suite)",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 18
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "clickup.com",
+        "url": "https://clickup.com/",
+        "host": "clickup.com",
+        "name": "ClickUp AI Notetaker",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 19
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "fellow.app",
+        "url": "https://fellow.app/",
+        "host": "fellow.app",
+        "name": "Fellow",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 20
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "eesel.ai",
+        "url": "https://eesel.ai/",
+        "host": "eesel.ai",
+        "name": "eesel AI",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 21
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "salesforce.com",
+        "url": "https://salesforce.com/",
+        "host": "salesforce.com",
+        "name": "Salesforce AI Meeting Assistant",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 22
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "webex.com",
+        "url": "https://webex.com/",
+        "host": "webex.com",
+        "name": "Webex AI Assistant",
+        "state": "opening",
+        "proofs": [],
+        "source": "Web search",
+        "position": 23
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-1",
+      "done": true,
+      "text": "meeting notes tools",
+      "agent": "scout",
+      "count": 8
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "amie.so",
+        "url": "https://amie.so/",
+        "host": "amie.so",
+        "name": "Amie",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 8,
+        "screenshot": "25ef616d-89bf-4ed2-924c-e0b09f95957f.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "tldv.io",
+        "url": "https://tldv.io/",
+        "host": "tldv.io",
+        "name": "tl;dv Desktop App",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 9,
+        "screenshot": "71b2c637-d6eb-4681-b30c-5f059e010d2c.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "wisprflow.ai",
+        "url": "https://wisprflow.ai/",
+        "host": "wisprflow.ai",
+        "name": "Wispr Flow",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 7,
+        "screenshot": "db156e2f-2620-4ba6-a513-769314967178.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "notta.ai",
+        "url": "https://notta.ai/",
+        "host": "notta.ai",
+        "name": "Notta",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 10,
+        "screenshot": "58d60a0b-baa8-4d03-bef5-dd2e2ae0ac0b.jpg"
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-2-list-0",
+      "done": true,
+      "text": "Read a list on fellow.ai",
+      "agent": "digger",
+      "count": 3
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "transkriptor.com",
+        "url": "https://transkriptor.com/",
+        "host": "transkriptor.com",
+        "name": "Transkriptor",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 11,
+        "screenshot": "0561e503-2efd-423d-ae6d-ca439f4b7108.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "sourceforge.net/software/product/noty",
+        "url": "https://sourceforge.net/software/product/Noty/",
+        "host": "sourceforge.net",
+        "name": "Noty",
+        "note": "Blocks robots",
+        "state": "shut",
+        "proofs": [],
+        "source": "Web search",
+        "position": 14
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-3-list-1",
+      "done": true,
+      "text": "Read a list on wisprflow.ai",
+      "agent": "digger",
+      "count": 0
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "softwareadvice.com.au",
+        "url": "https://softwareadvice.com.au/",
+        "host": "softwareadvice.com.au",
+        "name": "AudiosTranscribe",
+        "note": "Blocks robots",
+        "state": "shut",
+        "proofs": [],
+        "source": "Web search",
+        "position": 15
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "tactiq.io",
+        "url": "https://tactiq.io/",
+        "host": "tactiq.io",
+        "name": "Tactiq",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 16,
+        "screenshot": "e1d928f0-b59a-4afe-9b76-0e80878133fd.jpg"
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-4-list-1",
+      "done": true,
+      "text": "Read a list on fireflies.ai",
+      "agent": "digger",
+      "count": 0
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "fireflies.ai",
+        "url": "https://fireflies.ai/",
+        "host": "fireflies.ai",
+        "name": "Fireflies.ai",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 17,
+        "screenshot": "4961b22b-e371-464b-bf19-95ee674f8699.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "recmo.me",
+        "url": "https://recmo.me/",
+        "host": "recmo.me",
+        "name": "Recmo - Record & Memo",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 13,
+        "screenshot": "c7ed758e-d5a7-44e1-8d81-4e9f9776a8ae.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "getnarada.app",
+        "url": "https://getnarada.app/",
+        "host": "getnarada.app",
+        "name": "Narada – Meetings Recorder",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 12,
+        "screenshot": "e54184c8-7034-42a9-b02d-5eb6ecfa3ec8.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "go.granola.so",
+        "url": "https://go.granola.so/",
+        "host": "go.granola.so",
+        "name": "Granola",
+        "state": "opening",
+        "proofs": [],
+        "source": "Named on granola.ai",
+        "position": 24
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "grano.la",
+        "url": "https://grano.la/",
+        "host": "grano.la",
+        "name": "Granola",
+        "state": "opening",
+        "proofs": [],
+        "source": "Named on granola.ai",
+        "position": 25
+      }
+    },
+    {
+      "type": "step",
+      "id": "web-0-list-0",
+      "done": true,
+      "text": "Read a list on granola.ai",
+      "agent": "digger",
+      "count": 2
+    },
+    {
+      "type": "step",
+      "id": "near-0",
+      "text": "Searching: tl;dv Desktop App alternatives",
+      "agent": "scout"
+    },
+    {
+      "type": "step",
+      "id": "near-1",
+      "text": "Searching: Transkriptor Desktop App alternatives",
+      "agent": "scout"
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "clickup.com",
+        "url": "https://clickup.com/",
+        "host": "clickup.com",
+        "name": "ClickUp AI Notetaker",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 19,
+        "screenshot": "24c1f4d5-aeba-4da9-8a65-435995af1165.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "salesforce.com",
+        "url": "https://salesforce.com/",
+        "host": "salesforce.com",
+        "name": "Salesforce AI Meeting Assistant",
+        "note": "Blocks robots",
+        "state": "shut",
+        "proofs": [],
+        "source": "Web search",
+        "position": 22
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "eesel.ai",
+        "url": "https://eesel.ai/",
+        "host": "eesel.ai",
+        "name": "eesel AI",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 21,
+        "screenshot": "2240f866-d578-4ffc-9b7c-8bbce2805a88.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "grano.la",
+        "url": "https://grano.la/",
+        "host": "grano.la",
+        "name": "Granola",
+        "note": "Couldn't open",
+        "state": "shut",
+        "proofs": [],
+        "source": "Named on granola.ai",
+        "position": 25
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "fellow.app",
+        "url": "https://fellow.app/",
+        "host": "fellow.app",
+        "name": "Fellow",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 20,
+        "screenshot": "5effa55b-d85e-44ec-81cc-f6300670bb4d.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "webex.com",
+        "url": "https://webex.com/",
+        "host": "webex.com",
+        "name": "Webex AI Assistant",
+        "note": "Blocks robots",
+        "state": "shut",
+        "proofs": [],
+        "source": "Web search",
+        "position": 23
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "go.granola.so",
+        "url": "https://go.granola.so/",
+        "host": "go.granola.so",
+        "name": "Granola",
+        "state": "open",
+        "proofs": [],
+        "source": "Named on granola.ai",
+        "position": 24,
+        "screenshot": "f43a314a-242c-4d3e-a7cf-41809c3bf843.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "larksuite.com",
+        "url": "https://larksuite.com/",
+        "host": "larksuite.com",
+        "name": "Lark Meeting Notes (Lark Suite)",
+        "note": "Took too long to open",
+        "state": "shut",
+        "proofs": [],
+        "source": "Web search",
+        "position": 18
+      }
+    },
+    {
+      "type": "step",
+      "id": "near-1",
+      "done": true,
+      "text": "Transkriptor Desktop App alternatives",
+      "agent": "scout",
+      "count": 0
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "webcatalog.io",
+        "url": "https://webcatalog.io/",
+        "host": "webcatalog.io",
+        "name": "tl;dv",
+        "state": "opening",
+        "proofs": [],
+        "source": "Listed next to tl;dv Desktop App",
+        "position": 26
+      }
+    },
+    {
+      "type": "step",
+      "id": "near-0",
+      "done": true,
+      "text": "tl;dv Desktop App alternatives",
+      "agent": "scout",
+      "count": 1
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "webcatalog.io",
+        "url": "https://webcatalog.io/",
+        "host": "webcatalog.io",
+        "name": "tl;dv",
+        "state": "open",
+        "proofs": [],
+        "source": "Listed next to tl;dv Desktop App",
+        "position": 26,
+        "screenshot": "64153c27-2c93-41be-b74a-d40bc6b5e57b.jpg"
+      }
+    },
+    {
+      "type": "step",
+      "id": "compare",
+      "text": "Comparing 21 sites with your idea",
+      "agent": "judge"
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "eesel.ai",
+        "url": "https://eesel.ai/",
+        "why": "AI agents for customer service, content and operations, not meeting notes.",
+        "host": "eesel.ai",
+        "name": "eesel AI",
+        "match": "other",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 21,
+        "screenshot": "2240f866-d578-4ffc-9b7c-8bbce2805a88.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "go.granola.so",
+        "url": "https://go.granola.so/",
+        "why": "Page is about Dub's link shortening and attribution platform, not meeting notes.",
+        "host": "go.granola.so",
+        "name": "Granola",
+        "match": "other",
+        "state": "open",
+        "proofs": [],
+        "source": "Named on granola.ai",
+        "position": 24,
+        "screenshot": "f43a314a-242c-4d3e-a7cf-41809c3bf843.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "webcatalog.io",
+        "url": "https://webcatalog.io/",
+        "why": "WebCatalog turns websites into desktop apps and organizes multiple accounts.",
+        "host": "webcatalog.io",
+        "name": "tl;dv",
+        "match": "other",
+        "state": "open",
+        "proofs": [],
+        "source": "Listed next to tl;dv Desktop App",
+        "position": 26,
+        "screenshot": "64153c27-2c93-41be-b74a-d40bc6b5e57b.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/silverstein/minutes",
+        "url": "https://github.com/silverstein/minutes",
+        "why": "Local, open-source recorder and transcriber of meetings into searchable markdown.",
+        "host": "github.com",
+        "name": "minutes",
+        "match": "part",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 2,
+            "quote": "Record and transcribe meetings, calls, voice memos, and dictation on your device"
+          }
+        ],
+        "source": "1,661 stars on GitHub",
+        "position": 6,
+        "screenshot": "c6a55ca8-e335-4136-8ee2-f956222679d9.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "wisprflow.ai",
+        "url": "https://wisprflow.ai/",
+        "why": "Voice dictation app that also advertises an AI notetaker, with few details.",
+        "host": "wisprflow.ai",
+        "name": "Wispr Flow",
+        "match": "other",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 7,
+        "screenshot": "db156e2f-2620-4ba6-a513-769314967178.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "amie.so",
+        "url": "https://amie.so/",
+        "why": "Records calls without a bot and produces summaries and action items.",
+        "host": "amie.so",
+        "name": "Amie",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "When you record with Amie, you control everything from your notch. Without the weird bots joining"
+          },
+          {
+            "need": 2,
+            "quote": "the transcription works great and is multilingual"
+          },
+          {
+            "need": 3,
+            "quote": "turn every meeting into clear next steps."
+          }
+        ],
+        "source": "Web search",
+        "position": 8,
+        "screenshot": "25ef616d-89bf-4ed2-924c-e0b09f95957f.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "tldv.io",
+        "url": "https://tldv.io/",
+        "why": "Meeting notetaker with bot-free desktop recording, transcripts and summaries.",
+        "host": "tldv.io",
+        "name": "tl;dv Desktop App",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "Record any call on your computer without a bot."
+          },
+          {
+            "need": 2,
+            "quote": "Your AI note taker sends a full transcript and a ready-to-use summary the moment the call ends"
+          },
+          {
+            "need": 3,
+            "quote": "Your AI note taker sends a full transcript and a ready-to-use summary the moment the call ends"
+          }
+        ],
+        "source": "Web search",
+        "position": 9,
+        "screenshot": "71b2c637-d6eb-4681-b30c-5f059e010d2c.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "notta.ai",
+        "url": "https://notta.ai/",
+        "why": "AI notetaker with bot-free laptop recording, transcripts and summaries.",
+        "host": "notta.ai",
+        "name": "Notta",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "Record Zoom, Teams, Google Meet, Slack huddles and WhatsApp calls from your laptop without a bot joining."
+          },
+          {
+            "need": 2,
+            "quote": "Record computer audio and transcribe it in the cloud—without a bot joining the meeting."
+          },
+          {
+            "need": 3,
+            "quote": "with the notes and summary waiting when you’re done."
+          }
+        ],
+        "source": "Web search",
+        "position": 10,
+        "screenshot": "58d60a0b-baa8-4d03-bef5-dd2e2ae0ac0b.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "transkriptor.com",
+        "url": "https://transkriptor.com/",
+        "why": "Transcription service for audio and meetings, with summaries and action items.",
+        "host": "transkriptor.com",
+        "name": "Transkriptor",
+        "match": "part",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 2,
+            "quote": "Convert your audio recordings into accurate text in seconds."
+          },
+          {
+            "need": 3,
+            "quote": "Our AI captures every word, generates summaries, and extracts action items."
+          }
+        ],
+        "source": "Web search",
+        "position": 11,
+        "screenshot": "0561e503-2efd-423d-ae6d-ca439f4b7108.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "hellonod.app",
+        "url": "https://hellonod.app/",
+        "why": "Local-first desktop app that records, transcribes and writes meeting notes on-device.",
+        "host": "hellonod.app",
+        "name": "Nod",
+        "match": "part",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 2,
+            "quote": "Nod records, transcribes, and writes the notes on your computer."
+          },
+          {
+            "need": 3,
+            "quote": "Nod records, transcribes, and writes the notes on your computer."
+          }
+        ],
+        "source": "Launched on Hacker News in 2026",
+        "position": 0,
+        "screenshot": "2e0abcb1-3581-43c1-a3a1-274e6cc1d0a5.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "getnarada.app",
+        "url": "https://getnarada.app/",
+        "why": "Mac recorder that captures calls without bots, transcribes on-device, writes AI notes.",
+        "host": "getnarada.app",
+        "name": "Narada – Meetings Recorder",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "Narada records your Mac instead: it taps the audio your Mac is already playing and your microphone"
+          },
+          {
+            "need": 2,
+            "quote": "Recording and transcription are free, with no minute limit, and run on your Mac in 25 European languages"
+          },
+          {
+            "need": 3,
+            "quote": "Decisions, owners and next steps are ready when the call ends"
+          }
+        ],
+        "source": "Web search",
+        "position": 12,
+        "screenshot": "e54184c8-7034-42a9-b02d-5eb6ecfa3ec8.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "speechmark.co",
+        "url": "https://www.speechmark.co/",
+        "why": "Mac menu bar app that records meetings without bots and writes private notes.",
+        "host": "speechmark.co",
+        "name": "Speechmark",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "It captures your mic and the meeting audio together and handles the routing for you. No browser extension. No bot joining the call."
+          },
+          {
+            "need": 2,
+            "quote": "Recording and transcription happen entirely on your Mac, and the audio never leaves the device."
+          },
+          {
+            "need": 3,
+            "quote": "Decisions, action items, and a short recap, all in plain editorial prose."
+          }
+        ],
+        "source": "Launched on Hacker News in 2026",
+        "position": 1,
+        "screenshot": "7c2fb8ef-9a1a-4c79-82f6-e1e384ddf486.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "meetily.ai",
+        "url": "https://meetily.ai/",
+        "why": "Desktop meeting assistant that records, transcribes and summarizes locally without meeting bots.",
+        "host": "meetily.ai",
+        "name": "Meetily",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "Local transcription by default. Pluggable AI summaries (local or BYOK). No meeting bots, works offline."
+          },
+          {
+            "need": 2,
+            "quote": "Meetily records, transcribes, and summarizes meetings on your device by default."
+          },
+          {
+            "need": 3,
+            "quote": "Meetily records, transcribes, and summarizes meetings on your device by default."
+          }
+        ],
+        "source": "Launched on Hacker News in 2025",
+        "position": 2,
+        "screenshot": "2f6222cd-6fb5-461b-9607-df0fa69df7f4.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "recmo.me",
+        "url": "https://recmo.me/",
+        "why": "Mac app recording system audio, transcribing locally, summarizing into Obsidian notes.",
+        "host": "recmo.me",
+        "name": "Recmo - Record & Memo",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "Mac で鳴る音すべてを、リアルタイム文字起こし → AI 要約 → カスタム Markdown で Obsidian Vault に直接配置。"
+          },
+          {
+            "need": 2,
+            "quote": "マイクとスピーカーを分けて、録音中からリアルタイムに文字起こし。"
+          },
+          {
+            "need": 3,
+            "quote": "録音が終わると、AIが自動で要約を生成。何を決めて、誰が何をするか。一目でわかります。"
+          }
+        ],
+        "source": "Web search",
+        "position": 13,
+        "screenshot": "c7ed758e-d5a7-44e1-8d81-4e9f9776a8ae.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/fastrepl/hyprnote",
+        "url": "https://github.com/fastrepl/hyprnote",
+        "why": "Open-source meeting notepad that listens to device audio without a bot.",
+        "host": "github.com",
+        "name": "Hyprnote",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "It takes notes in your meetings without sending a bot to join the call: it listens to your device audio"
+          },
+          {
+            "need": 2,
+            "quote": "can transcribe on your machine"
+          },
+          {
+            "need": 3,
+            "quote": "It takes notes in your meetings without sending a bot to join the call"
+          }
+        ],
+        "source": "Launched on Hacker News in 2025",
+        "position": 3,
+        "screenshot": "cccf3fbf-9acb-497c-b995-9112a173a8eb.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "tactiq.io",
+        "url": "https://tactiq.io/",
+        "why": "Chrome extension giving live meeting transcripts and AI summaries without a bot.",
+        "host": "tactiq.io",
+        "name": "Tactiq",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "Get live transcriptions without an AI bot joining the meeting."
+          },
+          {
+            "need": 2,
+            "quote": "Tactiq captures every meeting in real time, so you walk out with notes, action items, and summaries ready."
+          },
+          {
+            "need": 3,
+            "quote": "you walk out of the meeting with a full summary before you've even closed your laptop."
+          }
+        ],
+        "source": "Web search",
+        "position": 16,
+        "screenshot": "e1d928f0-b59a-4afe-9b76-0e80878133fd.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/michaelwilhelmsen/humla",
+        "url": "https://github.com/michaelwilhelmsen/humla",
+        "why": "Open-source Mac app that records calls bot-free, transcribes and summarizes them.",
+        "host": "github.com",
+        "name": "humla",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "Records mic + system audio with no bot"
+          },
+          {
+            "need": 2,
+            "quote": "Humla records the audio, transcribes it, separates speakers"
+          },
+          {
+            "need": 3,
+            "quote": "produces a structured summary that combines your notes with what was actually said"
+          }
+        ],
+        "source": "381 stars on GitHub",
+        "position": 4,
+        "screenshot": "81e1ce37-1dd3-421b-815b-8e8b7730d82b.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "fireflies.ai",
+        "url": "https://fireflies.ai/",
+        "why": "AI assistant that records, transcribes and summarizes meetings, plus email and Slack.",
+        "host": "fireflies.ai",
+        "name": "Fireflies.ai",
+        "match": "part",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 2,
+            "quote": "Fred records, transcribes, & summarizes meetings with notes, decisions, & action items."
+          },
+          {
+            "need": 3,
+            "quote": "Fred records, transcribes, & summarizes meetings with notes, decisions, & action items."
+          }
+        ],
+        "source": "Web search",
+        "position": 17,
+        "screenshot": "4961b22b-e371-464b-bf19-95ee674f8699.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "clickup.com",
+        "url": "https://clickup.com/",
+        "why": "All-in-one work management platform that lists an AI Notetaker feature.",
+        "host": "clickup.com",
+        "name": "ClickUp AI Notetaker",
+        "match": "other",
+        "state": "open",
+        "proofs": [],
+        "source": "Web search",
+        "position": 19,
+        "screenshot": "24c1f4d5-aeba-4da9-8a65-435995af1165.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "github.com/saurabhav88/enviouswispr",
+        "url": "https://github.com/saurabhav88/EnviousWispr",
+        "why": "Free Mac dictation app with bot-free meeting recording, transcripts and summaries.",
+        "host": "github.com",
+        "name": "EnviousWispr",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "No bot joins your call, local audio, offline with local models"
+          },
+          {
+            "need": 2,
+            "quote": "Records calls and in-room meetings with speaker transcript, notes, and AI summary"
+          },
+          {
+            "need": 3,
+            "quote": "Records calls and in-room meetings with speaker transcript, notes, and AI summary"
+          }
+        ],
+        "source": "268 stars on GitHub",
+        "position": 5,
+        "screenshot": "28d4c488-5b0c-4304-ad60-4e29842452bc.jpg"
+      }
+    },
+    {
+      "type": "site",
+      "site": {
+        "key": "fellow.app",
+        "url": "https://fellow.app/",
+        "why": "Secure meeting note taker that records, transcribes, summarizes, with bot or botless.",
+        "host": "fellow.app",
+        "name": "Fellow",
+        "match": "same",
+        "state": "open",
+        "proofs": [
+          {
+            "need": 1,
+            "quote": "with the flexibility to use a bot, go botless, or capture conversations in person."
+          },
+          {
+            "need": 2,
+            "quote": "Fellow is the secure AI meeting note taker that records, transcribes, and summarizes meetings for any team."
+          },
+          {
+            "need": 3,
+            "quote": "Context-aware AI meeting summaries that surface what matters"
+          }
+        ],
+        "source": "Web search",
+        "position": 20,
+        "screenshot": "5effa55b-d85e-44ec-81cc-f6300670bb4d.jpg"
+      }
+    },
+    {
+      "type": "step",
+      "id": "compare",
+      "done": true,
+      "text": "Compared 21 sites",
+      "agent": "judge"
+    },
+    {
+      "type": "step",
+      "id": "listen",
+      "text": "Reading what people say about them",
+      "agent": "listener"
+    },
+    {
+      "type": "complaints",
+      "complaints": [
+        {
+          "url": "https://news.ycombinator.com/item?id=49243813",
+          "quote": "The breakdown in the pipeline seems to be reliable local diarization and speaker identification",
+          "rival": "Meetily",
+          "source": "Hacker News"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=44726392",
+          "quote": "setup feels too convoluted, with a backend and frontend being required to separately install",
+          "rival": "Meetily",
+          "source": "Hacker News"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=44913633",
+          "quote": "In general I find it a bit distracting that the OWhisper code is inside of the hyprnote repository",
+          "rival": "Hyprnote",
+          "source": "Hacker News"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=46965007",
+          "quote": "It would be fantastic if this supported email and calendar providers that weren't Google",
+          "rival": "Hyprnote",
+          "source": "Hacker News"
+        }
+      ]
+    },
+    {
+      "type": "step",
+      "id": "listen",
+      "done": true,
+      "text": "Read 22 public comments and reviews",
+      "agent": "listener",
+      "count": 4
+    },
+    {
+      "type": "verdict",
+      "gap": null,
+      "seconds": 86,
+      "verdict": "Tough news: Speechmark already does this, and eleven other products do too."
+    }
+  ]
+}

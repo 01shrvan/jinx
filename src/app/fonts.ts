@@ -1,9 +1,4 @@
-import {
-  Elsie_Swash_Caps,
-  League_Gothic,
-  Newsreader,
-  Spline_Sans_Mono,
-} from "next/font/google";
+import { Funnel_Display, Spline_Sans_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
 const ukraine = localFont({
@@ -16,26 +11,16 @@ const ukraine = localFont({
   variable: "--font-ukraine",
 });
 
-const newsreader = Newsreader({
+const funnel = Funnel_Display({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
+  variable: "--font-gothic",
 });
-
-const gothic = League_Gothic({ subsets: ["latin"], variable: "--font-gothic" });
 
 const spline = Spline_Sans_Mono({
   subsets: ["latin"],
   variable: "--font-spline",
 });
 
-const elsie = Elsie_Swash_Caps({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-elsie",
-});
-
-export const fontVariables = [ukraine, newsreader, gothic, spline, elsie]
+export const fontVariables = [ukraine, funnel, spline]
   .map((font) => font.variable)
   .join(" ");
