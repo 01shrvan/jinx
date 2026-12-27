@@ -10,8 +10,10 @@ import {
   EyeIcon,
   ShareIcon,
   TickIcon,
+  YarnIcon,
 } from "@/components/common/icons";
 import { appButton } from "@/components/common/app-button";
+import { WorkButton } from "@/components/common/work-button";
 import { Switch } from "@/components/ui/switch";
 import { useOpen } from "@/lib/use-open";
 import { setShared, setWatching } from "@/server/actions";
@@ -93,8 +95,12 @@ function ShareButton({
         text="Anyone with the link can see your idea, the sites and the quotes. Turn it off and the page is gone."
       >
         <label className="flex items-center justify-between gap-4 border-t border-line pt-5">
-          Public link
+          <span className="flex items-center gap-2.5">
+            Public link
+            {isPending && <YarnIcon className="text-whisper" />}
+          </span>
           <Switch
+            aria-busy={isPending}
             className="data-[state=checked]:bg-spark data-[state=unchecked]:bg-line"
             checked={isShared}
             disabled={isPending}
@@ -129,16 +135,15 @@ export function CheckActions(props: Props) {
   return (
     <>
       {signedIn ? (
-        <button
-          type="button"
+        <WorkButton
           onClick={toggleWatching}
-          disabled={isPending}
+          isWorking={isPending}
+          icon={<EyeIcon />}
           aria-pressed={watching}
           className={appButton({ tone: watching ? "spark" : "plain" })}
         >
-          <EyeIcon />
           {watching ? "Watching" : "Watch"}
-        </button>
+        </WorkButton>
       ) : (
         <Link href={`/sign-in?next=/check/${checkId}`} className={appButton()}>
           Sign in to keep it

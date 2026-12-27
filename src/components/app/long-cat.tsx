@@ -8,7 +8,7 @@ import { Link } from "@/components/common/link";
 import { LookAround } from "@/components/common/look-around";
 import { UserCat } from "@/components/common/user-cat";
 import { BRAND } from "@/lib/brand";
-import type { IdeaItem, NewRival } from "@/lib/idea-item";
+import type { IdeaItem } from "@/lib/idea-item";
 import { HOME } from "@/lib/next-path";
 import { type PanelName, useCatPanel } from "@/lib/use-cat-panel";
 import { cn } from "@/lib/utils";
@@ -53,17 +53,15 @@ function Paws({ isOut }: { isOut: boolean }) {
 export function LongCat({
   account,
   ideas,
-  rivals,
-  allowance,
+  newRivals,
 }: {
   account: Account;
   ideas: IdeaItem[];
-  rivals: NewRival[];
-  allowance: string;
+  newRivals: number;
 }) {
   const pathname = usePathname();
   const { panel, setPanel } = useCatPanel();
-  const [lastPanel, setLastPanel] = useState<PanelName>("ideas");
+  const [lastPanel, setLastPanel] = useState<PanelName | null>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLDivElement>(null);
   const [restWidth, setRestWidth] = useState<number | null>(null);
@@ -146,21 +144,22 @@ export function LongCat({
                 ref={backRef}
                 className="flex items-center gap-1 max-sm:gap-0"
               >
-                <button
-                  {...toggle("ideas")}
+                <Link
+                  href="/ideas"
+                  aria-current={pathname === "/ideas" ? "page" : undefined}
                   className={cn(
                     PILL,
                     "flex items-center gap-2",
-                    panel === "ideas" && "bg-wash text-words",
+                    pathname === "/ideas" && "bg-wash text-words",
                   )}
                 >
                   My ideas
-                  {rivals.length > 0 && (
+                  {newRivals > 0 && (
                     <span className="rounded-full bg-spark px-1.5 text-xs leading-5 text-on-spark tabular-nums">
-                      {rivals.length}
+                      {newRivals}
                     </span>
                   )}
-                </button>
+                </Link>
                 <button
                   {...toggle("themes")}
                   className={cn(
@@ -203,8 +202,6 @@ export function LongCat({
                 <IdeasPanel
                   key={String(isOpen)}
                   ideas={ideas}
-                  rivals={rivals}
-                  allowance={allowance}
                   signedIn={account !== null}
                 />
               )}

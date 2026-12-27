@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { YarnIcon } from "@/components/common/icons";
-import { useVisit } from "@/components/common/page-cat";
+import { WorkButton } from "@/components/common/work-button";
 import { authClient } from "@/lib/auth-client";
 import { useOpen } from "@/lib/use-open";
+import { useSignOut } from "@/lib/use-sign-out";
 
 const BUTTON =
   "flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-eye text-sm font-medium text-ink transition smooth hover:bg-eye/85 active:scale-[0.98] disabled:opacity-60";
@@ -20,7 +20,7 @@ export function CheckEmail({
   localLink: string | null;
 }) {
   const router = useRouter();
-  const visit = useVisit();
+  const { signOut, isLeaving } = useSignOut("/sign-in?new=true");
   const [wasSent, setWasSent] = useOpen("sent");
   const [isPending, setIsPending] = useState(false);
   const [note, setNote] = useState("");
@@ -60,11 +60,6 @@ export function CheckEmail({
     if (await send()) setNote("Sent. Only the newest link is worth opening.");
   }
 
-  async function useAnotherEmail() {
-    await authClient.signOut();
-    visit("/sign-in?new=true", true);
-  }
-
   return (
     <div className="arrive text-center">
       <h1 className="font-poster text-[28px] leading-tight font-medium">
@@ -86,31 +81,31 @@ export function CheckEmail({
           </p>
         </div>
       )}
-      <button
-        type="button"
+      <WorkButton
         onClick={sendAgain}
-        disabled={isPending}
+        isWorking={isPending}
+        workingLabel="Sending"
         className={
           localLink
-            ? "h-9 text-[15px] font-medium text-sheet hover:underline disabled:opacity-60"
+            ? "mx-auto flex h-9 items-center gap-2 text-[15px] font-medium text-sheet hover:underline"
             : BUTTON
         }
       >
-        {isPending && !localLink && <YarnIcon />}
         Send it again
-      </button>
+      </WorkButton>
       <p role="status" className="mt-2 min-h-6 text-sm text-sheet/70">
         {note}
       </p>
       <p className="mt-4 text-[15px] text-sheet/55">
         Wrong address?{" "}
-        <button
-          type="button"
-          onClick={useAnotherEmail}
-          className="font-medium text-sheet hover:underline"
+        <WorkButton
+          onClick={signOut}
+          isWorking={isLeaving}
+          workingLabel="One moment"
+          className="inline-flex items-center gap-2 font-medium text-sheet hover:underline"
         >
           Use another email
-        </button>
+        </WorkButton>
       </p>
     </div>
   );

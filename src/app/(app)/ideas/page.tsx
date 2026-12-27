@@ -1,11 +1,11 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { AllIdeas } from "@/components/app/all-ideas";
+import { loadIdeas } from "@/server/idea-items";
 
-export default async function IdeasPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string | string[] }>;
-}) {
-  const { view } = await searchParams;
-  const isKnown = view === "watching" || view === "new";
-  redirect(isKnown ? `/new?ideas=true&view=${view}` : "/new?ideas=true");
+export const metadata: Metadata = { title: "My ideas" };
+
+export default async function IdeasPage() {
+  const { user, ideas, rivals } = await loadIdeas();
+
+  return <AllIdeas ideas={ideas} rivals={rivals} signedIn={user !== null} />;
 }

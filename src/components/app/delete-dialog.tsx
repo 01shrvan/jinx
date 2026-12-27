@@ -2,9 +2,11 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
 import { AppDialog } from "@/components/common/app-dialog";
 import { appButton } from "@/components/common/app-button";
+import { WorkButton } from "@/components/common/work-button";
 import type { IdeaItem } from "@/lib/idea-item";
 import { deleteIdea } from "@/server/actions";
 
@@ -17,19 +19,32 @@ export function DeleteDialog({ ideas }: { ideas: IdeaItem[] }) {
   const [lastIdea, setLastIdea] = useState(idea);
   if (idea && idea !== lastIdea) setLastIdea(idea);
 
+  const isGone = id !== null && idea === undefined;
+  useEffect(() => {
+    if (isGone) void setId(null);
+  }, [isGone, setId]);
+
+  function close() {
+    if (!isPending) void setId(null);
+  }
+
   function remove() {
     if (!idea) return;
     startTransition(async () => {
-      if (pathname === `/check/${idea.checkId}`) router.push("/new?ideas=true");
-      else await setId(null);
-      await deleteIdea(idea.id);
+      try {
+        if (pathname === `/check/${idea.checkId}`) router.push("/ideas");
+        await deleteIdea(idea.id);
+        toast.success("Deleted.");
+      } catch {
+        toast.error("That didn't delete. Please try again.");
+      }
     });
   }
 
   return (
     <AppDialog
       open={idea !== undefined}
-      onOpenChange={() => setId(null)}
+      onOpenChange={close}
       title="Delete this idea?"
       text="Its checks, pictures and public link go too. This can't be undone."
     >
@@ -39,19 +54,20 @@ export function DeleteDialog({ ideas }: { ideas: IdeaItem[] }) {
       <div className="mt-7 flex justify-end gap-3">
         <button
           type="button"
-          onClick={() => setId(null)}
+          onClick={close}
+          disabled={isPending}
           className={appButton()}
         >
           Keep it
         </button>
-        <button
-          type="button"
+        <WorkButton
           onClick={remove}
-          disabled={isPending}
+          isWorking={isPending}
+          workingLabel="Deleting"
           className={appButton({ tone: "danger" })}
         >
           Delete
-        </button>
+        </WorkButton>
       </div>
     </AppDialog>
   );

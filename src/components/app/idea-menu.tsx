@@ -10,6 +10,7 @@ import {
   ClosedEyeIcon,
   EyeIcon,
   MoreIcon,
+  YarnIcon,
 } from "@/components/common/icons";
 import { useVisit } from "@/components/common/page-cat";
 import {
@@ -39,8 +40,12 @@ export function IdeaMenu({
     startTransition(async () => {
       const result = await setWatching(idea.id, !idea.watching);
       if (result.error) toast.error(result.error);
-      else if (!idea.watching)
-        toast.success("We'll check it again every week.");
+      else
+        toast.success(
+          idea.watching
+            ? "Stopped watching."
+            : "We'll check it again every week.",
+        );
     });
   }
 
@@ -56,9 +61,10 @@ export function IdeaMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Options for ${idea.text}`}
+        aria-busy={isPending}
         className="relative grid size-9 shrink-0 place-items-center rounded-md text-whisper transition-colors hover:bg-wash hover:text-words data-[state=open]:bg-wash"
       >
-        <MoreIcon />
+        {isPending ? <YarnIcon /> : <MoreIcon />}
       </DropdownMenuTrigger>
       <AppMenuContent align="end">
         <AppMenuItem onSelect={toggleWatching} disabled={isPending}>

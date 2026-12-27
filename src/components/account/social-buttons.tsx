@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { WorkButton } from "@/components/common/work-button";
 import { authClient } from "@/lib/auth-client";
 import type { SocialLogin } from "@/server/auth";
 
@@ -23,33 +25,42 @@ export function SocialButtons({
   logins: SocialLogin[];
   nextPath: string;
 }) {
+  const [chosen, setChosen] = useState<SocialLogin | null>(null);
+
+  async function signIn(provider: SocialLogin) {
+    setChosen(provider);
+    const { error } = await authClient.signIn.social({
+      provider,
+      callbackURL: `/welcome?next=${encodeURIComponent(nextPath)}`,
+    });
+    if (error) setChosen(null);
+  }
+
   if (logins.length === 0) return null;
   return (
     <div className="mb-7 grid gap-2.5 border-b border-sheet/12 pb-7">
       {logins.map((provider) => {
         const { label, viewBox, icon } = PROVIDERS[provider];
         return (
-          <button
+          <WorkButton
             key={provider}
-            type="button"
-            onClick={() =>
-              authClient.signIn.social({
-                provider,
-                callbackURL: `/welcome?next=${encodeURIComponent(nextPath)}`,
-              })
+            onClick={() => signIn(provider)}
+            isWorking={chosen === provider}
+            disabled={chosen !== null}
+            icon={
+              <svg
+                viewBox={viewBox}
+                fill="currentColor"
+                aria-hidden="true"
+                className="size-4"
+              >
+                <path d={icon} />
+              </svg>
             }
             className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-sheet/14 bg-sheet/4 text-sm font-medium transition smooth hover:bg-sheet/10 active:scale-[0.98]"
           >
-            <svg
-              viewBox={viewBox}
-              fill="currentColor"
-              aria-hidden="true"
-              className="size-4"
-            >
-              <path d={icon} />
-            </svg>
             {label}
-          </button>
+          </WorkButton>
         );
       })}
     </div>
