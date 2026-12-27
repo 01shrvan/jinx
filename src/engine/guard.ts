@@ -5,9 +5,23 @@ import ipaddr from "ipaddr.js";
 
 const ALLOWED_PORTS = new Set([80, 443]);
 
+function unwrapNat64(address: ipaddr.IPv4 | ipaddr.IPv6) {
+  if (address.range() !== "rfc6052") return address;
+  return ipaddr.fromByteArray(address.toByteArray().slice(-4));
+}
+
 export function isPublicIp(ip: string): boolean {
   if (!ipaddr.isValid(ip)) return false;
-  return ipaddr.process(ip).range() === "unicast";
+  return unwrapNat64(ipaddr.process(ip)).range() === "unicast";
+}
+
+export async function isDeadAddress(url: string): Promise<boolean> {
+  try {
+    await dns.lookup(new URL(url).hostname);
+    return false;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ENOTFOUND";
+  }
 }
 
 export async function resolvePublicIp(hostname: string): Promise<string> {

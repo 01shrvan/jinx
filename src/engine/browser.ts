@@ -1,5 +1,5 @@
-import { chromium, type Browser, type Page } from "playwright-core";
-import { startGuard } from "./guard";
+import { chromium, errors, type Browser, type Page } from "playwright-core";
+import { isDeadAddress, startGuard } from "./guard";
 import { squash } from "./text";
 
 export type PageResult =
@@ -12,7 +12,6 @@ const ROBOT_WALL =
   /just a moment|verify you are human|enable javascript and cookies|access denied|attention required|are you a robot|unusual traffic|security checkpoint/i;
 const FOR_SALE =
   /this domain (name )?(is|may be) for sale|buy this domain|domain is parked|parked free|make an offer on this domain/i;
-const DEAD_ADDRESS = /ERR_NAME_NOT_RESOLVED|ERR_TUNNEL_CONNECTION_FAILED/;
 
 const MAX_PAGE_TEXT = 7000;
 
@@ -110,10 +109,14 @@ export async function readPage(
       return { state: "open", text: text.slice(0, MAX_PAGE_TEXT), screenshot };
     });
   } catch (error) {
-    if (isLaunchLink && DEAD_ADDRESS.test(String(error))) {
+    if (isLaunchLink && (await isDeadAddress(url))) {
       return { state: "gone", note: "The address no longer exists" };
     }
-    return { state: "shut", note: "Took too long to open" };
+    const isSlow = error instanceof errors.TimeoutError;
+    return {
+      state: "shut",
+      note: isSlow ? "Took too long to open" : "Couldn't open",
+    };
   }
 }
 

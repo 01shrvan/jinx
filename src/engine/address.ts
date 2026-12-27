@@ -32,6 +32,8 @@ const IGNORED_SITES = new Set([
   "amazon.com",
   "stackoverflow.com",
   "softwareadvice.com",
+  "alternativeto.net",
+  "intercom.help",
 ]);
 
 const SHARED_HOSTS = new Set([
@@ -50,6 +52,7 @@ const SHARED_HOSTS = new Set([
   "devpost.com",
 ]);
 
+const HELP_SUBDOMAIN = /^(help|support|docs|guide|blog|learn|kb)\.(?=.+\.)/;
 const PRIVATE_NAME = /\.(local|internal|localhost|lan|home|arpa)$/;
 
 export type Address = { url: string; host: string; key: string };
@@ -107,5 +110,6 @@ export function parseAddress(raw: string): Address | null {
 
 export function homepage(address: Address): Address {
   if (address.key !== address.host) return address;
-  return { ...address, url: new URL("/", address.url).href };
+  const host = address.host.replace(HELP_SUBDOMAIN, "");
+  return { url: `https://${host}/`, host, key: host };
 }

@@ -87,6 +87,7 @@ export class LocalModel implements Model {
     model = FAST_MODEL,
     signal,
   }: Question<Schema>): Promise<z.infer<Schema>> {
+    const { $schema: _, ...jsonSchema } = z.toJSONSchema(schema);
     const args = [
       "--model",
       model,
@@ -95,7 +96,7 @@ export class LocalModel implements Model {
       "--system-prompt",
       SYSTEM_RULE,
       "--json-schema",
-      JSON.stringify(z.toJSONSchema(schema)),
+      JSON.stringify(jsonSchema),
     ];
     const lines = await runClaude(args, prompt, 120_000, signal);
     const answer = lines.find((line) => line.type === "result");

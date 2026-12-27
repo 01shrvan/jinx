@@ -17,6 +17,7 @@ import {
   sortResultsPrompt,
   verdictPrompt,
 } from "./prompts";
+import { findOwnWebsite, mentionsProduct } from "./stores";
 import { pageContains, shorten, squash, withoutDashes } from "./text";
 
 const MAX_SITES = 30;
@@ -113,6 +114,7 @@ class IdeaCheck {
   private sites: Site[] = [];
   private seen: Set<string>;
   private listsRead = new Set<string>();
+  private listings = new Map<string, Address>();
   private visits: Promise<void>[] = [];
   private inTab = createLimit(OPEN_TABS);
   private job = "";
@@ -349,8 +351,16 @@ class IdeaCheck {
     if (this.sites.length >= MAX_SITES - slotsToKeep) return;
     this.seen.add(address.key);
 
+    const website = await findOwnWebsite(address);
+    if (website && this.seen.has(website.key)) return;
+    if (this.sites.length >= MAX_SITES - slotsToKeep) return;
+    if (website) {
+      this.seen.add(website.key);
+      this.listings.set(website.key, address);
+    }
+
     const site: Site = {
-      ...address,
+      ...(website ?? address),
       position: this.sites.length,
       name: shorten(name) || address.host,
       source,
@@ -364,9 +374,20 @@ class IdeaCheck {
 
   private async visit(site: Site) {
     const isLaunchLink = site.source.startsWith("Launched");
-    const result = await this.inTab(() =>
+    let result = await this.inTab(() =>
       readPage(this.browser, site.url, isLaunchLink),
     );
+
+    const listing = this.listings.get(site.key);
+    const isRightSite =
+      result.state === "open" && mentionsProduct(result.text, site.name);
+    if (listing && !isRightSite) {
+      site.url = listing.url;
+      site.host = listing.host;
+      result = await this.inTab(() =>
+        readPage(this.browser, listing.url, isLaunchLink),
+      );
+    }
 
     site.state = result.state;
     if (result.state === "open") {

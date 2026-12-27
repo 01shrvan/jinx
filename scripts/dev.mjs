@@ -1,12 +1,29 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { connect } from "node:net";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 
 const PORT = process.env.PORT || "3400";
 const DB_PORT = 54329;
+
+function isPortBusy(port) {
+  return new Promise((resolve) => {
+    const socket = connect(Number(port), "127.0.0.1");
+    socket.on("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.on("error", () => resolve(false));
+  });
+}
+
+if (await isPortBusy(PORT)) {
+  console.log(`Jinx is already running. Open http://localhost:${PORT}`);
+  process.exit(0);
+}
 
 const appData = process.env.LOCALAPPDATA || join(homedir(), ".local", "share");
 const databaseDir = join(appData, "jinx", "postgres");
@@ -29,7 +46,8 @@ for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
   if (name && !(name in process.env)) process.env[name] = rest.join("=");
 }
 
-const usesLocalDatabase = process.env.DATABASE_URL?.includes(`:${DB_PORT}/`);
+const wantsLocalDatabase = process.env.DATABASE_URL?.includes(`:${DB_PORT}/`);
+const usesLocalDatabase = wantsLocalDatabase && !(await isPortBusy(DB_PORT));
 const postgres = new EmbeddedPostgres({
   databaseDir,
   user: "jinx",
@@ -63,7 +81,7 @@ if (migrated !== 0) {
 
 const children = [
   node(["node_modules/next/dist/bin/next", "dev", "-p", PORT]),
-  node(["node_modules/tsx/dist/cli.mjs", "src/worker/index.ts"]),
+  node(["node_modules/tsx/dist/cli.mjs", "watch", "src/worker/index.ts"]),
 ];
 
 let stopping = false;

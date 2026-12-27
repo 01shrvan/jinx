@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  agentRules: false,
+  devIndicators: false,
+  turbopack: { root: import.meta.dirname },
   serverExternalPackages: ["postgres", "playwright-core"],
   async headers() {
     return [
