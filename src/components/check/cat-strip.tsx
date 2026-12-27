@@ -39,54 +39,54 @@ function describeAgent(
 }
 
 export function CatStrip({ state }: { state: CheckState }) {
+  const cats = AGENTS.map((agent) => ({
+    ...agent,
+    ...describeAgent(state, agent.name, agent.job),
+  }));
+  const busiest = cats.findLast((cat) => cat.mood === "working");
+
   return (
-    <div className="@container">
-      <ul className="max-@3xl:divide-y grid divide-line overflow-hidden rounded-md border border-line bg-box @3xl:grid-cols-5 @3xl:divide-x">
-        {AGENTS.map((agent) => {
-          const { mood, text, count } = describeAgent(
-            state,
-            agent.name,
-            agent.job,
-          );
-          return (
-            <li
-              key={agent.name}
-              className="flex min-w-0 gap-3 p-3.5 @3xl:flex-col"
+    <div>
+      <ul className="grid grid-cols-5 gap-x-3 md:gap-x-8">
+        {cats.map(({ name, title, mood, text, count }) => (
+          <li key={name} className="min-w-0 max-md:text-center">
+            <span
+              className={cn(
+                "relative block size-13 overflow-hidden rounded-xl transition-colors duration-700 max-md:mx-auto md:size-15",
+                mood === "asleep" ? "bg-spark-deep" : "bg-spark",
+              )}
             >
-              <span
-                className={cn(
-                  "relative block size-13 shrink-0 overflow-hidden rounded-md transition-colors duration-700",
-                  mood === "asleep" ? "bg-spark-deep" : "bg-spark",
-                )}
-              >
-                <CatFace
-                  agent={agent.name}
-                  mood={mood}
-                  className="absolute inset-x-0 top-1.5 w-full"
-                />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="flex items-baseline justify-between gap-2 text-[15px] font-medium">
-                  {agent.title}
-                  {count > 0 && (
-                    <span className="text-[13px] font-normal text-whisper tabular-nums">
-                      {count}
-                    </span>
-                  )}
-                </p>
-                <p
-                  className={cn(
-                    "mt-0.5 line-clamp-2 min-h-[2.8em] text-[13px] leading-[1.4] transition-colors duration-500",
-                    mood === "working" ? "text-words" : "text-whisper",
-                  )}
-                >
-                  {text}
-                </p>
-              </div>
-            </li>
-          );
-        })}
+              <CatFace
+                agent={name}
+                mood={mood}
+                className="absolute inset-x-0 top-1.5 w-full"
+              />
+            </span>
+            <p className="mt-3 flex items-baseline justify-between gap-2 text-[13px] font-medium max-md:justify-center md:text-[15px]">
+              {title}
+              {count > 0 && (
+                <span className="text-[13px] font-normal text-whisper tabular-nums max-md:hidden">
+                  {count}
+                </span>
+              )}
+            </p>
+            <p
+              title={text}
+              className={cn(
+                "mt-0.5 line-clamp-2 min-h-[2.8em] text-[13px] leading-[1.4] text-pretty transition-colors duration-500 max-md:hidden",
+                mood === "working" ? "text-words" : "text-whisper",
+              )}
+            >
+              {text}
+            </p>
+          </li>
+        ))}
       </ul>
+      {busiest && (
+        <p className="mt-4 truncate text-center text-sm text-whisper md:hidden">
+          {busiest.title}: {busiest.text}
+        </p>
+      )}
     </div>
   );
 }

@@ -107,7 +107,7 @@ export function LongCat({
         aria-hidden="true"
         onClick={() => setPanel(null)}
         className={cn(
-          "fixed inset-0 z-30 bg-room/60 transition-opacity duration-500",
+          "fixed inset-0 z-30 bg-room/85 transition-opacity duration-500",
           !isOpen && "pointer-events-none opacity-0",
         )}
       />
@@ -123,11 +123,13 @@ export function LongCat({
             style={{
               width: isOpen
                 ? "min(720px, calc(100vw - 24px))"
-                : `min(${restWidth ?? 420}px, calc(100vw - 24px))`,
+                : restWidth
+                  ? `min(${restWidth}px, calc(100vw - 24px))`
+                  : undefined,
             }}
-            className="relative overflow-hidden rounded-[28px] bg-ink transition-[width] duration-500 ease-settle"
+            className="relative max-w-[calc(100vw-24px)] overflow-hidden rounded-[28px] bg-ink transition-[width] duration-500 ease-settle"
           >
-            <nav className="flex h-14 items-center justify-between pr-2 pl-4.5 text-[15px] whitespace-nowrap max-sm:pl-4">
+            <nav className="flex h-14 items-center justify-between gap-8 pr-2 pl-4.5 text-[15px] whitespace-nowrap max-sm:gap-0 max-sm:pl-4">
               <div ref={headRef}>
                 <Link
                   href={account ? HOME : "/"}

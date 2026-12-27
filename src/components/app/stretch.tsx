@@ -24,7 +24,7 @@ export function Stretch({
     <div
       inert={!isOpen}
       style={{ height: isOpen ? height : 0 }}
-      className="overflow-hidden transition-[height] duration-500 ease-settle"
+      className="w-0 min-w-full overflow-hidden transition-[height] duration-500 ease-settle"
     >
       <div ref={contentRef}>{children}</div>
     </div>

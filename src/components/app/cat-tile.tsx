@@ -13,11 +13,11 @@ export function CatTile({ mood }: { mood: CatMood }) {
   return (
     <span
       className={cn(
-        "relative block size-10 shrink-0 overflow-hidden rounded-md",
+        "relative block size-12 shrink-0 overflow-hidden rounded-xl",
         mood === "asleep" ? "bg-spark-deep" : "bg-spark",
       )}
     >
-      <CatFace mood={mood} className="absolute inset-x-0 top-1 w-full" />
+      <CatFace mood={mood} className="absolute inset-x-0 top-1 size-full" />
     </span>
   );
 }
