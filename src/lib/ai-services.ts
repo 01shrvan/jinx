@@ -6,6 +6,7 @@ type ServiceInfo = {
   name: string;
   keyPage: string;
   about: string;
+  startsWith?: string;
   models: [AiModel, ...AiModel[]];
 };
 
@@ -32,6 +33,7 @@ export const AI_SERVICES: Record<AiService, ServiceInfo> = {
     name: "Groq",
     keyPage: "https://console.groq.com/keys",
     about: "Free to start, but slow. Enough for a few checks a day.",
+    startsWith: "gsk_",
     models: [
       {
         id: "openai/gpt-oss-120b",
@@ -50,6 +52,7 @@ export const AI_SERVICES: Record<AiService, ServiceInfo> = {
     name: "Claude",
     keyPage: "https://platform.claude.com/settings/keys",
     about: "Paid. Each check uses credit from your Claude Console account.",
+    startsWith: "sk-ant-",
     models: [
       { id: "claude-sonnet-5-6", name: "Sonnet 5.6", note: "The usual pick" },
       { id: "claude-opus-5-6", name: "Opus 5.6", note: "Costs twice as much" },
@@ -60,6 +63,7 @@ export const AI_SERVICES: Record<AiService, ServiceInfo> = {
     name: "OpenAI",
     keyPage: "https://platform.openai.com/api-keys",
     about: "Paid. Each check uses credit from your OpenAI account.",
+    startsWith: "sk-",
     models: [
       { id: "gpt-6.2-sol", name: "GPT-6.2 Sol", note: "The usual pick" },
       {

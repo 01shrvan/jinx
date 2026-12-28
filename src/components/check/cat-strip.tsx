@@ -2,26 +2,26 @@ import { CatFace, type CatMood } from "@/components/common/cat";
 import type { AgentName } from "@/engine/check";
 import { AGENTS } from "@/lib/agents";
 import type { CheckState, Step } from "@/lib/check-state";
+import { countOf } from "@/lib/count-of";
 import { cn } from "@/lib/utils";
 
 type Status = { mood: CatMood; text: string; count: number };
 
-function describeSteps(steps: Step[], isOver: boolean, job: string): Status {
+function describeSteps(steps: Step[], isOver: boolean): Status {
   const count = steps.reduce((sum, step) => sum + (step.count ?? 0), 0);
   const current = steps.findLast((step) => !step.done);
   if (current && !isOver) return { mood: "working", text: current.text, count };
 
   const last = steps.at(-1);
-  if (!last) return { mood: "asleep", text: job, count };
+  if (!last) {
+    const text = isOver ? "Wasn't needed this time" : "Waiting its turn";
+    return { mood: "asleep", text, count };
+  }
   const text = last.failed ? "Had some trouble" : last.text;
   return { mood: "done", text, count };
 }
 
-function describeAgent(
-  state: CheckState,
-  name: AgentName,
-  job: string,
-): Status {
+function describeAgent(state: CheckState, name: AgentName): Status {
   const isOver = state.verdict !== null || state.failed;
   const opened = state.sites.filter((site) => site.state === "open").length;
   const opening = state.sites.filter((site) => site.state === "opening").length;
@@ -30,18 +30,20 @@ function describeAgent(
     const isOpening = opening > 0 && !isOver;
     return {
       mood: isOpening ? "working" : "done",
-      text: isOpening ? `Opening ${opening} more` : `Opened ${opened} sites`,
+      text: isOpening
+        ? `Opening ${opening} more`
+        : `Opened ${countOf(opened, "site")}`,
       count: opened,
     };
   }
   const own = state.steps.filter((step) => step.agent === name);
-  return describeSteps(own, isOver, job);
+  return describeSteps(own, isOver);
 }
 
 export function CatStrip({ state }: { state: CheckState }) {
   const cats = AGENTS.map((agent) => ({
     ...agent,
-    ...describeAgent(state, agent.name, agent.job),
+    ...describeAgent(state, agent.name),
   }));
   const busiest = cats.findLast((cat) => cat.mood === "working");
 

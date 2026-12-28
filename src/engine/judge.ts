@@ -5,6 +5,7 @@ import { CAREFUL_MODEL } from "./model";
 import type { Opener } from "./opener";
 import { comparePrompt, doubleCheckPrompt } from "./prompts";
 import type { Proof } from "../db/schema";
+import { countOf } from "../lib/count-of";
 import { rankSites } from "./rank";
 import { withoutDashes } from "./text";
 import { limitedTo } from "./time";
@@ -83,7 +84,7 @@ export class Judge {
     await run.step(
       "judge",
       "compare",
-      `Comparing ${opened.length} sites with your idea`,
+      `Comparing ${countOf(opened.length, "site")} with your idea`,
     );
     for (const site of opened) this.take(site);
     while (this.waiting.length > 0) this.startGroup();
@@ -95,9 +96,14 @@ export class Judge {
     const isLate = () => Date.now() - run.startedAt > RUNNING_LATE;
     if (!isLate()) await this.lookAgain().catch(() => undefined);
     if (!isLate()) await this.doubleCheck().catch(() => undefined);
-    await run.step("judge", "compare", `Compared ${this.compared} sites`, {
-      done: true,
-    });
+    await run.step(
+      "judge",
+      "compare",
+      `Compared ${countOf(this.compared, "site")}`,
+      {
+        done: true,
+      },
+    );
   }
 
   private async compareSafely(group: Site[]) {
@@ -201,7 +207,11 @@ export class Judge {
     );
     if (claims.length === 0) return;
 
-    await run.step("judge", "compare", `Checking ${claims.length} lines twice`);
+    await run.step(
+      "judge",
+      "compare",
+      `Checking ${countOf(claims.length, "line")} twice`,
+    );
     try {
       const { weak } = await run.model.ask({
         prompt: doubleCheckPrompt(

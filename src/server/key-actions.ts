@@ -53,9 +53,14 @@ export async function saveAiKey(
     parsed.data.key || (isSameService && unseal(old.sealed, user.id));
   if (!fullKey) return { error: "Paste your key first." };
 
-  const { name } = AI_SERVICES[parsed.data.service];
+  const { name, startsWith } = AI_SERVICES[parsed.data.service];
   const answer = await testKey(parsed.data.service, fullKey, picked.id);
   if (answer === "refused") {
+    if (startsWith && !fullKey.startsWith(startsWith)) {
+      return {
+        error: `That isn't a ${name} key. Those start with ${startsWith}`,
+      };
+    }
     return { error: `${name} didn't accept that key. Check it and try again.` };
   }
   if (answer === "no model") {
