@@ -17,7 +17,12 @@ import {
 import { headers } from "next/headers";
 import { db } from "@/db";
 import { checks, removals, uses } from "@/db/schema";
-import { type Allowance, workOutAllowance } from "@/lib/allowance";
+import {
+  type Allowance,
+  closedAllowance,
+  workOutAllowance,
+} from "@/lib/allowance";
+import { canStartChecks, describeClosed } from "@/lib/open-to";
 import type { Viewer } from "./viewer";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -71,6 +76,8 @@ async function listUses(
 }
 
 export async function getAllowance(viewer: Viewer): Promise<Allowance> {
+  const email = viewer.user?.email;
+  if (!canStartChecks(email)) return closedAllowance(describeClosed(email));
   const used = await listUses(db, viewer, await hashAddress());
   return workOutAllowance(used, PER_PERSON);
 }

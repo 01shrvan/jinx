@@ -3,7 +3,8 @@ import type { Allowance } from "@/lib/allowance";
 import { cn } from "@/lib/utils";
 
 export function CheckPaws({ allowance }: { allowance: Allowance }) {
-  const { left, perDay, nextBack } = allowance;
+  const { left, perDay, nextBack, note } = allowance;
+  if (perDay === 0) return <p className="text-[15px]">{note}</p>;
 
   return (
     <div>

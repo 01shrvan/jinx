@@ -16,6 +16,10 @@ function describeWait(milliseconds: number): string {
   return hours === 1 ? "in about an hour" : `in about ${hours} hours`;
 }
 
+export function closedAllowance(note: string): Allowance {
+  return { left: 0, perDay: 0, nextBack: null, note };
+}
+
 export function workOutAllowance(
   used: Date[],
   perDay: number,
