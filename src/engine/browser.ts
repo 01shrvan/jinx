@@ -1,5 +1,7 @@
 import { chromium, errors, type Browser, type Page } from "playwright-core";
+import { openCatMachine } from "./cat-machine";
 import { isDeadAddress, startGuard } from "./guard";
+import { KeyProblem } from "./model/key-problem";
 import { squash } from "./text";
 import { TooSlow, within } from "./time";
 
@@ -36,7 +38,22 @@ const READY_TIME = 7_000;
 const QUIET_TIME = 2_200;
 const PICTURE_TIME = 6_000;
 
+async function openRemoteBrowser(machine: string) {
+  const { browser, stop } = await openCatMachine(machine).catch((error) => {
+    console.error("The browser machine didn't open", error);
+    throw new KeyProblem("browser");
+  });
+  async function close() {
+    await within(5_000, browser.close()).catch(() => undefined);
+    await stop();
+  }
+  return { browser, close };
+}
+
 export async function openBrowser() {
+  const machine = process.env.CAT_MACHINE;
+  if (machine) return openRemoteBrowser(machine);
+
   const guard = await startGuard();
   const executablePath = process.env.BROWSER_PATH || undefined;
   const browser = await chromium.launch({

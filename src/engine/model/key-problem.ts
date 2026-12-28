@@ -1,7 +1,8 @@
 import type { Model, Question } from "./types";
 import type { z } from "zod";
 
-type Reason = "missing" | "refused" | "empty" | "busy" | "search" | "slow";
+type Reason =
+  "missing" | "refused" | "empty" | "busy" | "search" | "slow" | "browser";
 
 const MESSAGES: Record<Reason, (name: string) => string> = {
   missing: () => "This check needs an AI key. Add yours and try again.",
@@ -11,6 +12,8 @@ const MESSAGES: Record<Reason, (name: string) => string> = {
     `Your ${name} account is out of credit. Top it up or add another key.`,
   search: () =>
     "Web search has run out for now. This check doesn't count, so try again later.",
+  browser: () =>
+    "Jinx can't open sites right now. This check doesn't count, so try again later.",
   slow: () =>
     "The AI was too slow this time, so we stopped. This check doesn't count, so try again in a few minutes.",
   busy: (name) =>
