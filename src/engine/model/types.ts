@@ -14,6 +14,7 @@ export type Question<Schema extends z.ZodType> = {
 };
 
 export interface Model {
+  readonly longestPrompt?: number;
   ask<Schema extends z.ZodType>(
     question: Question<Schema>,
   ): Promise<z.infer<Schema>>;

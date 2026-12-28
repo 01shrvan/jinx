@@ -1,3 +1,5 @@
+import { KeyProblem } from "./key-problem";
+
 export async function keepTrying<T>(
   work: () => Promise<T>,
   signal?: AbortSignal,
@@ -7,7 +9,8 @@ export async function keepTrying<T>(
     try {
       return await work();
     } catch (error) {
-      if (left <= 0 || signal?.aborted) throw error;
+      const isFinal = error instanceof KeyProblem || signal?.aborted;
+      if (left <= 0 || isFinal) throw error;
     }
   }
 }
