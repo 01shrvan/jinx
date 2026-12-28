@@ -41,6 +41,14 @@ export function MoreIcon(props: IconProps) {
   );
 }
 
+export function KeyIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7.900 4.400a7.500 7.500 0 1 0 7.100 9.900l1.900-.1.300 3.900 2.700-.2-.2-3.900 1-.1.200 3.200 2.300-.2-.4-6.300-7.900.4a7.500 7.500 0 0 0-7-6.600Zm-.1 3.900c1.800 2.500 1.800 4.900 0 7.300-1.700-2.400-1.700-4.800 0-7.300Z" />
+    </Icon>
+  );
+}
+
 export function EyeIcon(props: IconProps) {
   return (
     <Icon {...props}>
