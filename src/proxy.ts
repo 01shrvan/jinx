@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { findSecureAddress } from "./lib/secure-address";
 
 const PRIVATE_PATHS =
   /^\/(account|api|check|confirm|ideas|new|reset|s|welcome)(\/|$)/;
@@ -26,6 +27,16 @@ function isSentByAnotherSite(request: NextRequest): boolean {
 }
 
 export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const secureAddress = findSecureAddress(
+    {
+      path: pathname + search,
+      scheme: request.headers.get("x-forwarded-proto"),
+    },
+    process.env.BETTER_AUTH_URL,
+  );
+  if (secureAddress) return NextResponse.redirect(secureAddress, 308);
+
   if (isSentByAnotherSite(request)) {
     return new NextResponse("Not allowed", { status: 403 });
   }
@@ -36,7 +47,7 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("content-security-policy", policy);
-  if (PRIVATE_PATHS.test(request.nextUrl.pathname)) {
+  if (PRIVATE_PATHS.test(pathname)) {
     response.headers.set("x-robots-tag", "noindex, nofollow");
   }
   return response;
