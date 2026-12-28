@@ -13,9 +13,9 @@ export function PasswordInput({
   return (
     <div className="relative">
       <input
+        required
         {...props}
         type={isVisible ? "text" : "password"}
-        required
         className={cn(className, "pr-12")}
       />
       <button

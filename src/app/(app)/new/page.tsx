@@ -18,14 +18,12 @@ export default async function NewCheckPage({
   const typed = typeof idea === "string" ? idea.slice(0, 400) : "";
 
   const viewer = await getViewer();
-  const savedKey = await findSavedKey(viewer.user?.id);
-
   return (
     <Home
       typed={typed}
       allowance={await getAllowance(viewer)}
       email={viewer.user?.email}
-      keyService={savedKey?.service}
+      savedKey={await findSavedKey(viewer.user?.id)}
     />
   );
 }

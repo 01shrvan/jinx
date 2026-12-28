@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { appButton } from "@/components/common/app-button";
 import { WorkButton } from "@/components/common/work-button";
-import { AI_SERVICES } from "@/lib/ai-services";
+import { AI_SERVICES, findModel } from "@/lib/ai-services";
 import { useOpen } from "@/lib/use-open";
 import type { SavedKey } from "@/server/ai-keys";
 import { removeAiKey } from "@/server/key-actions";
@@ -34,7 +34,7 @@ export function YourKey({ saved }: { saved: SavedKey | null }) {
     <div>
       <p className="text-[15px]">
         {saved
-          ? `${AI_SERVICES[saved.service].name} key ending in ${saved.ending}`
+          ? `${AI_SERVICES[saved.service].name} key ending in ${saved.ending}, using ${findModel(saved.service, saved.model).name}`
           : "You haven't added one."}
       </p>
       <div className="mt-5 flex flex-wrap gap-2">
@@ -43,7 +43,7 @@ export function YourKey({ saved }: { saved: SavedKey | null }) {
           onClick={() => void setIsOpen(true)}
           className={appButton({ tone: saved ? "plain" : "spark" })}
         >
-          {saved ? "Change key" : "Add a key"}
+          {saved ? "Change key or model" : "Add a key"}
         </button>
         {saved && (
           <WorkButton
@@ -56,7 +56,7 @@ export function YourKey({ saved }: { saved: SavedKey | null }) {
           </WorkButton>
         )}
       </div>
-      <KeyDialog current={saved?.service} />
+      <KeyDialog saved={saved} />
     </div>
   );
 }

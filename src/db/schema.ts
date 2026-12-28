@@ -31,6 +31,7 @@ export const aiKeys = pgTable("ai_keys", {
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
   service: text("service").$type<AiService>().notNull(),
+  model: text("model"),
   sealed: text("sealed").notNull(),
   ending: text("ending").notNull(),
   createdAt: time("created_at").notNull().defaultNow(),

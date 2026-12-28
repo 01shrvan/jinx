@@ -5,12 +5,13 @@ import { KeyDialog } from "@/components/account/key-dialog";
 import { appButton } from "@/components/common/app-button";
 import { ArrowIcon, KeyIcon, YarnIcon } from "@/components/common/icons";
 import { Link } from "@/components/common/link";
-import { AI_SERVICES, type AiService } from "@/lib/ai-services";
+import { AI_SERVICES, findModel } from "@/lib/ai-services";
 import type { Allowance } from "@/lib/allowance";
 import { newCheckPath } from "@/lib/next-path";
 import { useOpen } from "@/lib/use-open";
 import { useStartCheck } from "@/lib/use-start-check";
 import { cn } from "@/lib/utils";
+import type { SavedKey } from "@/server/ai-keys";
 
 const EXAMPLES = [
   "an app that splits a restaurant bill from a photo",
@@ -22,12 +23,12 @@ export function Composer({
   typed,
   allowance,
   signedIn,
-  keyService,
+  savedKey,
 }: {
   typed: string;
   allowance: Allowance;
   signedIn: boolean;
-  keyService?: AiService;
+  savedKey: SavedKey | null;
 }) {
   const { result, submit, isPending } = useStartCheck();
   const [idea, setIdea] = useState(typed);
@@ -92,14 +93,16 @@ export function Composer({
               type="button"
               onClick={() => void setIsKeyOpen(true)}
               aria-label={
-                keyService
-                  ? `Change your ${AI_SERVICES[keyService].name} key`
+                savedKey
+                  ? `Change your ${AI_SERVICES[savedKey.service].name} key or model`
                   : "Add your own AI key"
               }
               className={appButton({ className: "px-3 text-[13px]" })}
             >
               <KeyIcon />
-              {keyService ? AI_SERVICES[keyService].name : "Add key"}
+              {savedKey
+                ? findModel(savedKey.service, savedKey.model).name
+                : "Add key"}
             </button>
             <button
               type="submit"
@@ -126,7 +129,7 @@ export function Composer({
         ))}
       </ul>
       <KeyDialog
-        current={keyService}
+        saved={savedKey}
         signedIn={signedIn}
         signInPath={`/sign-in?${new URLSearchParams({ new: "true", next: newCheckPath(idea) })}`}
       />

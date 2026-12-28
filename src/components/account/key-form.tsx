@@ -6,29 +6,40 @@ import { toast } from "sonner";
 import { appButton } from "@/components/common/app-button";
 import { Expand } from "@/components/common/expand";
 import { WorkButton } from "@/components/common/work-button";
-import { AI_SERVICES, type AiService, guessService } from "@/lib/ai-services";
+import {
+  AI_SERVICES,
+  type AiService,
+  findModel,
+  guessService,
+} from "@/lib/ai-services";
 import { cn } from "@/lib/utils";
+import type { SavedKey } from "@/server/ai-keys";
 import { saveAiKey } from "@/server/key-actions";
+import { ModelPicker } from "./model-picker";
 import { PasswordInput } from "./password-input";
 import { APP_INPUT } from "./styles";
 
 const SERVICES = Object.keys(AI_SERVICES) as AiService[];
 
 export function KeyForm({
-  current,
+  saved,
   onSaved,
   onCancel,
 }: {
-  current?: AiService;
+  saved?: SavedKey | null;
   onSaved: () => void;
   onCancel?: () => void;
 }) {
   const router = useRouter();
-  const [service, setService] = useState<AiService>(current ?? "gemini");
+  const [service, setService] = useState<AiService>(saved?.service ?? "gemini");
+  const [modelId, setModelId] = useState(saved?.model);
   const [key, setKey] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const { name, keyPage, about } = AI_SERVICES[service];
+  const { name, keyPage, about, models } = AI_SERVICES[service];
+  const model = findModel(service, modelId);
+  const isKeySaved = saved?.service === service;
+  const hasNewKey = key.trim() !== "";
 
   function type(value: string) {
     setKey(value);
@@ -41,7 +52,7 @@ export function KeyForm({
     event.preventDefault();
     setIsSaving(true);
     setError(null);
-    const result = await saveAiKey(service, key).catch(() => ({
+    const result = await saveAiKey(service, model.id, key).catch(() => ({
       error: "That didn't save. Please try again.",
     }));
     setIsSaving(false);
@@ -49,7 +60,9 @@ export function KeyForm({
       setError(result.error);
       return;
     }
-    toast.success(`${name} key saved.`);
+    toast.success(
+      hasNewKey ? `${name} key saved.` : `Checks now run on ${model.name}.`,
+    );
     onSaved();
     router.refresh();
   }
@@ -87,6 +100,10 @@ export function KeyForm({
         <p className="mt-3 min-h-10 leading-snug text-whisper">{about}</p>
       </div>
       <div className="grid gap-2">
+        <label htmlFor="ai-model">Model</label>
+        <ModelPicker models={models} picked={model} onPick={setModelId} />
+      </div>
+      <div className="grid gap-2">
         <div className="flex items-baseline justify-between gap-4">
           <label htmlFor="ai-key">Your {name} key</label>
           <a
@@ -100,11 +117,14 @@ export function KeyForm({
         </div>
         <PasswordInput
           id="ai-key"
+          required={!isKeySaved}
           value={key}
           onChange={(event) => type(event.target.value)}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Paste it here"
+          placeholder={
+            isKeySaved ? `Saved, ending in ${saved.ending}` : "Paste it here"
+          }
           className={APP_INPUT}
         />
         <p className="leading-snug text-whisper">
@@ -134,12 +154,12 @@ export function KeyForm({
           )}
           <WorkButton
             type="submit"
-            disabled={key.trim() === ""}
+            disabled={!hasNewKey && !isKeySaved}
             isWorking={isSaving}
             workingLabel="Checking it"
             className={appButton({ tone: "spark" })}
           >
-            Save key
+            {hasNewKey || !isKeySaved ? "Save key" : "Save"}
           </WorkButton>
         </div>
       </div>

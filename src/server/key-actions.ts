@@ -6,24 +6,26 @@ import { z } from "zod";
 import { db } from "@/db";
 import { aiKeys } from "@/db/schema";
 import { testKey } from "@/engine/model/own-key";
-import { AI_SERVICES } from "@/lib/ai-services";
+import { AI_SERVICES, findModel } from "@/lib/ai-services";
 import { createTryLimit } from "@/lib/try-limit";
-import { seal } from "@/lib/seal";
+import { seal, unseal } from "@/lib/seal";
 import { isLetIn } from "./testers";
 import { getViewer } from "./viewer";
 
 const keySchema = z.object({
   service: z.enum(["gemini", "groq", "claude", "openai"]),
+  model: z.string().max(80),
   key: z
     .string()
     .trim()
-    .regex(/^[\x21-\x7e]{20,400}$/),
+    .regex(/^([\x21-\x7e]{20,400})?$/),
 });
 
 const canTry = createTryLimit(10, 10 * 60_000);
 
 export async function saveAiKey(
   service: string,
+  model: string,
   key: string,
 ): Promise<{ error?: string }> {
   const { user } = await getViewer();
@@ -33,7 +35,7 @@ export async function saveAiKey(
     return { error: "Jinx is open to a few testers for now." };
   }
 
-  const parsed = keySchema.safeParse({ service, key });
+  const parsed = keySchema.safeParse({ service, model, key });
   if (!parsed.success) {
     return { error: "That doesn't look like a full key. Copy it once more." };
   }
@@ -41,10 +43,25 @@ export async function saveAiKey(
     return { error: "Too many tries. Wait ten minutes and try again." };
   }
 
+  const picked = findModel(parsed.data.service, parsed.data.model);
+  const [old] = await db
+    .select()
+    .from(aiKeys)
+    .where(eq(aiKeys.userId, user.id));
+  const isSameService = old?.service === parsed.data.service;
+  const fullKey =
+    parsed.data.key || (isSameService && unseal(old.sealed, user.id));
+  if (!fullKey) return { error: "Paste your key first." };
+
   const { name } = AI_SERVICES[parsed.data.service];
-  const answer = await testKey(parsed.data.service, parsed.data.key);
+  const answer = await testKey(parsed.data.service, fullKey, picked.id);
   if (answer === "refused") {
     return { error: `${name} didn't accept that key. Check it and try again.` };
+  }
+  if (answer === "no model") {
+    return {
+      error: `Your ${name} key can't use ${picked.name}. Pick another.`,
+    };
   }
   if (answer === "unreachable") {
     return { error: `${name} isn't answering right now. Try again soon.` };
@@ -52,8 +69,9 @@ export async function saveAiKey(
 
   const saved = {
     service: parsed.data.service,
-    sealed: seal(parsed.data.key, user.id),
-    ending: parsed.data.key.slice(-4),
+    model: picked.id,
+    sealed: seal(fullKey, user.id),
+    ending: fullKey.slice(-4),
   };
   await db
     .insert(aiKeys)

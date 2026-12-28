@@ -3,6 +3,7 @@ import { afterEach, mock, test } from "node:test";
 import { z } from "zod";
 import { KeyProblem, reportProblems } from "./key-problem";
 import { createKeyModel, testKey } from "./own-key";
+import { CAREFUL_MODEL } from "./types";
 
 const schema = z.object({ pick: z.number() });
 const question = { prompt: "Pick one", schema };
@@ -53,6 +54,35 @@ test("a Claude key goes to Claude with the answer's shape", async () => {
   );
 });
 
+test("a picked Claude model does the careful work only", async () => {
+  const asked: string[] = [];
+  mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    asked.push(JSON.parse(String(init.body)).model);
+    return Response.json(
+      { error: { type: "x", message: "x" } },
+      { status: 400 },
+    );
+  });
+  const model = createKeyModel("claude", "my-key", "claude-opus-5-6");
+  await model.ask({ ...question, model: CAREFUL_MODEL }).catch(() => null);
+  await model.ask(question).catch(() => null);
+  assert.deepEqual(
+    [...new Set(asked)],
+    ["claude-opus-5-6", "claude-haiku-5-5"],
+  );
+});
+
+test("a paid service never moves to a dearer model", async () => {
+  const asked: string[] = [];
+  mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    asked.push(JSON.parse(String(init.body)).model);
+    return Response.json({}, { status: 429, headers: { "retry-after": "0" } });
+  });
+  const model = createKeyModel("openai", "my-key", "gpt-6-luna");
+  await model.ask({ ...question, model: CAREFUL_MODEL }).catch(() => null);
+  assert.deepEqual([...new Set(asked)], ["gpt-6-luna"]);
+});
+
 test("a refused key is told apart from a broken check", async () => {
   answerWith(401, { error: { message: "Incorrect key provided: my-key" } });
   const found: string[] = [];
@@ -80,6 +110,33 @@ test("a key is only saved when its owner accepts it", async () => {
   answerWith(200, { data: [] });
   assert.equal(await testKey("gemini", "my-key"), "works");
   mock.restoreAll();
+  answerWith(200, { data: [{ id: "models/gemini-3.8-flash" }] });
+  assert.equal(await testKey("gemini", "my-key", "gemini-3.8-flash"), "works");
+  assert.equal(await testKey("gemini", "my-key", "gemini-4-neon"), "no model");
+  mock.restoreAll();
   answerWith(503, {});
   assert.equal(await testKey("gemini", "my-key"), "unreachable");
+});
+
+test("a crowded Gemini model hands over to the next one at once", async () => {
+  const asked: string[] = [];
+  mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    const { model } = JSON.parse(String(init.body));
+    asked.push(model);
+    return model === "gemini-3.5-flash-lite"
+      ? Response.json({ choices: [{ message: { content: '{"pick":4}' } }] })
+      : Response.json({ error: { code: 503 } }, { status: 503 });
+  });
+  const start = Date.now();
+  const model = createKeyModel("gemini", "my-key");
+  const careful = { ...question, model: CAREFUL_MODEL };
+  assert.deepEqual(await model.ask(careful), { pick: 4 });
+  assert.deepEqual(await model.ask(careful), { pick: 4 });
+  assert.deepEqual(asked, [
+    "gemini-helium",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+  ]);
+  assert.ok(Date.now() - start < 2_000);
 });

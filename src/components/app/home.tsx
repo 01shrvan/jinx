@@ -1,20 +1,20 @@
 import { KeyStep } from "@/components/account/key-step";
 import { WaitStep } from "@/components/account/wait-step";
 import { Backdrop } from "@/components/theme/backdrop";
-import type { AiService } from "@/lib/ai-services";
 import type { Allowance } from "@/lib/allowance";
+import type { SavedKey } from "@/server/ai-keys";
 import { Composer } from "./composer";
 
 export function Home({
   typed,
   allowance,
   email,
-  keyService,
+  savedKey,
 }: {
   typed: string;
   allowance: Allowance;
   email?: string;
-  keyService?: AiService;
+  savedKey: SavedKey | null;
 }) {
   const { closed } = allowance;
   const title =
@@ -41,7 +41,7 @@ export function Home({
             typed={typed}
             allowance={allowance}
             signedIn={email !== undefined}
-            keyService={keyService}
+            savedKey={savedKey}
           />
         )}
       </div>

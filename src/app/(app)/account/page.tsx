@@ -41,8 +41,8 @@ export default async function AccountPage() {
             <YourKey saved={savedKey} />
           </AccountRow>
           <AccountRow
-            title={savedKey ? "Checks" : "Free checks"}
-            text={`A check comes back 24 hours after you use it. Checks that break don't count.${savedKey ? "" : " People on the same internet connection share these."}`}
+            title="Checks"
+            text="A check comes back 24 hours after you use it. Checks that break don't count."
           >
             <CheckPaws allowance={allowance} />
           </AccountRow>

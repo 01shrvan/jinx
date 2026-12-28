@@ -11,6 +11,7 @@ export async function pickModel(ideaId: string): Promise<Model> {
     .select({
       id: user.id,
       service: aiKeys.service,
+      model: aiKeys.model,
       sealed: aiKeys.sealed,
     })
     .from(ideas)
@@ -24,5 +25,6 @@ export async function pickModel(ideaId: string): Promise<Model> {
     .limit(1);
 
   if (!owner) throw new KeyProblem("missing");
-  return createKeyModel(owner.service, unseal(owner.sealed, owner.id));
+  const key = unseal(owner.sealed, owner.id);
+  return createKeyModel(owner.service, key, owner.model);
 }

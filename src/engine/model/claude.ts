@@ -5,6 +5,7 @@ import { SYSTEM_RULE } from "../prompts";
 import { KeyProblem } from "./key-problem";
 import { keepTrying } from "./retry";
 import {
+  CAREFUL_MODEL,
   FAST_MODEL,
   type Model,
   type Question,
@@ -46,7 +47,10 @@ function explain(error: unknown): unknown {
 export class ClaudeModel implements Model {
   private client: Anthropic;
 
-  constructor(apiKey: string) {
+  constructor(
+    apiKey: string,
+    private careful = CAREFUL_MODEL,
+  ) {
     this.client = openClaude(apiKey);
   }
 
@@ -70,7 +74,7 @@ export class ClaudeModel implements Model {
     try {
       const answer = await this.client.messages.parse(
         {
-          model,
+          model: model === CAREFUL_MODEL ? this.careful : model,
           max_tokens: 16_000,
           system: SYSTEM_RULE,
           messages: [{ role: "user", content: prompt }],
