@@ -37,7 +37,6 @@ if (!existsSync(".env.local")) {
       `DATABASE_URL=postgres://jinx:jinx@127.0.0.1:${DB_PORT}/jinx`,
       `BETTER_AUTH_SECRET=${randomBytes(32).toString("hex")}`,
       `BETTER_AUTH_URL=http://localhost:${PORT}`,
-      "FREE_CHECKS_PER_DAY=50",
       "",
     ].join("\n"),
   );
