@@ -7,7 +7,7 @@ import { checkIdea } from "../engine/check";
 import { createModel } from "../engine/model";
 import { within } from "../engine/time";
 import { saveScreenshot } from "../lib/screenshots";
-import { emailNewRivals, findNewRivals } from "./alerts";
+import { emailNewRivals, emailWaitingAlerts, findNewRivals } from "./alerts";
 import {
   claimCheck,
   extendLease,
@@ -21,9 +21,19 @@ import { saveEvent } from "./save";
 const worker = `${hostname()}-${randomUUID().slice(0, 8)}`;
 const model = createModel();
 const TIME_LIMIT = 5 * 60_000;
+const MAIL_RETRY = 60 * 60_000;
 let stopping = false;
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function logProblem(error: unknown) {
+  console.error(error instanceof Error ? error.message : error);
+}
+
+async function tellOwner({ id, ideaId }: ClaimedCheck) {
+  await findNewRivals(ideaId, id);
+  await emailNewRivals(ideaId);
+}
 
 async function runCheck(check: ClaimedCheck) {
   const abort = new AbortController();
@@ -51,10 +61,7 @@ async function runCheck(check: ClaimedCheck) {
     const result = await within(TIME_LIMIT + 10_000, checking);
     console.log(`${check.id} done in ${result.seconds}s`);
 
-    if (check.reason === "watch") {
-      await findNewRivals(check.ideaId, check.id);
-      await emailNewRivals(check.ideaId);
-    }
+    if (check.reason === "watch") await tellOwner(check).catch(logProblem);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`${check.id} failed: ${message}`);
@@ -67,11 +74,16 @@ async function runCheck(check: ClaimedCheck) {
 
 async function work() {
   let lastSweep = 0;
+  let lastMailRetry = Date.now();
   while (!stopping) {
     if (Date.now() - lastSweep > 60_000) {
       lastSweep = Date.now();
       await failAbandoned();
       await queueWatchedIdeas();
+    }
+    if (Date.now() - lastMailRetry > MAIL_RETRY) {
+      lastMailRetry = Date.now();
+      await emailWaitingAlerts().catch(logProblem);
     }
     const check = await claimCheck(worker);
     if (check) await runCheck(check);

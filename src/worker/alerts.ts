@@ -1,10 +1,24 @@
+import { setTimeout as pause } from "node:timers/promises";
 import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { db } from "../db";
 import { alerts, checks, ideas, sites, user } from "../db/schema";
+import { findStart, isNewSince } from "../engine/age";
 import { BRAND } from "../lib/brand";
 import { canSendMail, sendMail } from "../lib/mail";
 
 type NewRival = typeof alerts.$inferSelect;
+type FoundSite = typeof sites.$inferSelect;
+
+const isWaiting = and(isNull(alerts.emailedAt), isNull(alerts.seenAt));
+
+async function keepNew(found: FoundSite[], savedAt: Date) {
+  const recent: FoundSite[] = [];
+  for (const site of found) {
+    if (isNewSince(await findStart(site.url), savedAt)) recent.push(site);
+    await pause(1_000);
+  }
+  return recent;
+}
 
 export async function findNewRivals(
   ideaId: string,
@@ -21,7 +35,16 @@ export async function findNewRivals(
     .select()
     .from(sites)
     .where(and(eq(sites.checkId, checkId), eq(sites.match, "same")));
-  const fresh = current.filter((site) => !knownKeys.has(site.key));
+  const [idea] = await db
+    .select({ savedAt: ideas.createdAt })
+    .from(ideas)
+    .where(eq(ideas.id, ideaId));
+  if (!idea) return [];
+
+  const fresh = await keepNew(
+    current.filter((site) => !knownKeys.has(site.key)),
+    idea.savedAt,
+  );
   if (fresh.length === 0) return [];
 
   return db
@@ -46,7 +69,7 @@ export async function emailNewRivals(ideaId: string) {
   const unsent = await db
     .select()
     .from(alerts)
-    .where(and(eq(alerts.ideaId, ideaId), isNull(alerts.emailedAt)));
+    .where(and(eq(alerts.ideaId, ideaId), isWaiting));
   const [owner] = await db
     .select({ email: user.email, idea: ideas.text })
     .from(ideas)
@@ -62,7 +85,10 @@ export async function emailNewRivals(ideaId: string) {
     to: owner.email,
     subject: `${BRAND} | someone new is doing your idea`,
     text: `Your idea: ${owner.idea}\n\n${lines.join("\n\n")}\n\nSee it here: ${process.env.BETTER_AUTH_URL}/ideas?view=new`,
-    key: unsent.map((alert) => alert.id).join("-"),
+    key: unsent
+      .map((alert) => alert.id)
+      .sort()
+      .join("-"),
   });
 
   await db
@@ -74,4 +100,13 @@ export async function emailNewRivals(ideaId: string) {
         unsent.map((alert) => alert.id),
       ),
     );
+}
+
+export async function emailWaitingAlerts() {
+  if (!canSendMail()) return;
+  const waiting = await db
+    .selectDistinct({ ideaId: alerts.ideaId })
+    .from(alerts)
+    .where(isWaiting);
+  for (const { ideaId } of waiting) await emailNewRivals(ideaId);
 }
