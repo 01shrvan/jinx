@@ -1,6 +1,15 @@
 import { chromium, errors, type Browser, type Page } from "playwright-core";
 import { openCatMachine } from "./cat-machine";
 import { isDeadAddress, startGuard } from "./guard";
+
+function isWebAddress(url: string): boolean {
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 import { KeyProblem } from "./model/key-problem";
 import { squash } from "./text";
 import { TooSlow, within } from "./time";
@@ -79,6 +88,7 @@ async function withPage<T>(
   url: string,
   work: (page: Page, status: number) => Promise<T>,
 ): Promise<T> {
+  if (!isWebAddress(url)) throw new Error("Only http and https pages open");
   const context = await browser.newContext({
     viewport: { width: 1200, height: 800 },
     acceptDownloads: false,

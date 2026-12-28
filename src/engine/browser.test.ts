@@ -40,3 +40,17 @@ test("a site that never answers is given up on", async () => {
   const page = await readPage(browser, `${address}/silent`, false);
   assert.deepEqual(page, { state: "shut", note: "Took too long to open" });
 });
+
+test("only web pages open, never files or other schemes", async () => {
+  for (const url of [
+    "file:///etc/passwd",
+    "file:///proc/self/environ",
+    "chrome://version",
+    "view-source:https://example.com",
+    "ftp://example.com/x",
+    "data:text/html,<h1>hi</h1>",
+  ]) {
+    const page = await readPage(browser, url, false);
+    assert.notEqual(page.state, "open", url);
+  }
+});
