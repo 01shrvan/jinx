@@ -59,7 +59,8 @@ export default function PrivacyPage() {
               Your idea, the sites found, the quotes and the pictures of their
               pages. If you make an account, your email and a scrambled form of
               your password. We also keep a scrambled form of your internet
-              address, only to count free checks.
+              address, only to count free checks. The count is wiped after two
+              days.
             </Answer>
           }
           right={

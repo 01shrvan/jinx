@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { appButton } from "@/components/common/app-button";
 import { ArrowIcon, YarnIcon } from "@/components/common/icons";
+import type { Allowance } from "@/lib/allowance";
 import { useStartCheck } from "@/lib/use-start-check";
 import { cn } from "@/lib/utils";
 
@@ -12,9 +13,16 @@ const EXAMPLES = [
   "a tool that turns voice notes into invoices",
 ];
 
-export function Composer({ typed, note }: { typed: string; note: string }) {
+export function Composer({
+  typed,
+  allowance,
+}: {
+  typed: string;
+  allowance: Allowance;
+}) {
   const { result, submit, isPending } = useStartCheck();
   const [idea, setIdea] = useState(typed);
+  const isUsedUp = allowance.left === 0;
 
   function sendOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     const isSend = event.key === "Enter" && !event.shiftKey;
@@ -46,14 +54,14 @@ export function Composer({ typed, note }: { typed: string; note: string }) {
             role={result.error ? "alert" : undefined}
             className={cn(
               "pb-1.5 text-[13px]",
-              result.error ? "text-words" : "text-whisper",
+              result.error || isUsedUp ? "text-words" : "text-whisper",
             )}
           >
-            {result.error ?? note}
+            {result.error ?? allowance.note}
           </p>
           <button
             type="submit"
-            disabled={isPending || idea.trim() === ""}
+            disabled={isPending || isUsedUp || idea.trim() === ""}
             aria-label="Check it"
             className={appButton({ tone: "spark", size: "square" })}
           >

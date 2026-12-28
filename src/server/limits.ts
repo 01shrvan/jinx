@@ -1,18 +1,17 @@
 import "server-only";
 
 import { createHmac } from "node:crypto";
-import { and, count, eq, gt, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { db } from "@/db";
-import { checks, ideas, removals } from "@/db/schema";
+import { checks, removals, uses } from "@/db/schema";
+import { type Allowance, workOutAllowance } from "@/lib/allowance";
 import type { Viewer } from "./viewer";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-const isToday = and(
-  eq(checks.reason, "asked"),
-  gt(checks.createdAt, sql`now() - interval '24 hours'`),
-);
+const isRecent = gt(uses.createdAt, sql`now() - interval '24 hours'`);
+const isForgotten = lt(uses.createdAt, sql`now() - interval '2 days'`);
 
 const PER_PERSON = Number(process.env.FREE_CHECKS_PER_DAY || 3);
 const REMOVALS_PER_DAY = 5;
@@ -28,51 +27,67 @@ export async function hashAddress(): Promise<string | null> {
   return createHmac("sha256", secret).update(address).digest("hex");
 }
 
-async function countUsed(
+async function listUses(
   reader: Pick<Transaction, "select">,
   { user, visitor }: Viewer,
   addressHash: string | null,
-): Promise<number> {
+): Promise<Date[]> {
   const samePerson = or(
-    user ? eq(ideas.userId, user.id) : undefined,
-    visitor ? eq(ideas.visitor, visitor) : undefined,
-    addressHash ? eq(ideas.addressHash, addressHash) : undefined,
+    user ? eq(uses.userId, user.id) : undefined,
+    visitor ? eq(uses.visitor, visitor) : undefined,
+    addressHash ? eq(uses.addressHash, addressHash) : undefined,
   );
-  if (!samePerson) return 0;
-  const [mine] = await reader
-    .select({ value: count() })
-    .from(checks)
-    .innerJoin(ideas, eq(ideas.id, checks.ideaId))
-    .where(and(isToday, samePerson));
-  return mine?.value ?? 0;
+  if (!samePerson) return [];
+  const rows = await reader
+    .select({ createdAt: uses.createdAt })
+    .from(uses)
+    .leftJoin(checks, eq(checks.id, uses.checkId))
+    .where(
+      and(
+        isRecent,
+        samePerson,
+        or(isNull(checks.id), ne(checks.status, "failed")),
+      ),
+    )
+    .orderBy(asc(uses.createdAt));
+  return rows.map((row) => row.createdAt);
 }
 
-export async function describeAllowance(viewer: Viewer): Promise<string> {
-  const used = await countUsed(db, viewer, await hashAddress());
-  const left = Math.max(0, PER_PERSON - used);
-  return `${left} of ${PER_PERSON} checks left today`;
+export async function getAllowance(viewer: Viewer): Promise<Allowance> {
+  const used = await listUses(db, viewer, await hashAddress());
+  return workOutAllowance(used, PER_PERSON);
 }
 
 export async function findLimit(
   tx: Transaction,
-  { user, visitor }: Viewer,
+  viewer: Viewer,
   addressHash: string | null,
 ): Promise<string | null> {
   await tx.execute(sql`select pg_advisory_xact_lock(4417)`);
+  await tx.delete(uses).where(isForgotten);
 
   const [total] = await tx
     .select({ value: count() })
-    .from(checks)
-    .where(isToday);
+    .from(uses)
+    .where(isRecent);
   if ((total?.value ?? 0) >= IN_TOTAL) {
-    return "Today's free checks are all used up. Please come back tomorrow.";
+    return "Jinx is out of free checks for now. Please come back in a few hours.";
   }
 
-  const used = await countUsed(tx, { user, visitor }, addressHash);
-  if (used >= PER_PERSON) {
-    return `You get ${PER_PERSON} free checks a day and today's are used. Try again tomorrow.`;
-  }
-  return null;
+  const used = await listUses(tx, viewer, addressHash);
+  const { left, note } = workOutAllowance(used, PER_PERSON);
+  return left > 0 ? null : note;
+}
+
+export async function recordUse(
+  tx: Transaction,
+  checkId: string,
+  { user, visitor }: Viewer,
+  addressHash: string | null,
+) {
+  await tx
+    .insert(uses)
+    .values({ checkId, userId: user?.id, visitor, addressHash });
 }
 
 export async function hasAskedTooOften(

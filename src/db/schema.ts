@@ -233,3 +233,15 @@ export const removals = pgTable(
   },
   (t) => [index("removals_host").on(t.host)],
 );
+
+export const uses = pgTable(
+  "uses",
+  {
+    checkId: uuid("check_id").primaryKey(),
+    userId: text("user_id"),
+    visitor: text("visitor"),
+    addressHash: text("address_hash"),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("uses_time").on(t.createdAt)],
+);

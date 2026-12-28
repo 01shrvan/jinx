@@ -9,7 +9,7 @@ import { db } from "@/db";
 import { alerts, checks, ideas, removals, sites } from "@/db/schema";
 import { deleteScreenshots } from "@/lib/screenshots";
 import { findOwnCheck } from "./checks";
-import { findLimit, hasAskedTooOften, hashAddress } from "./limits";
+import { findLimit, hasAskedTooOften, hashAddress, recordUse } from "./limits";
 import { ensureVisitor, getViewer, ownedBy } from "./viewer";
 
 export type FormResult = {
@@ -61,10 +61,12 @@ export async function startCheck(
       .insert(checks)
       .values({ ideaId: idea.id })
       .returning({ id: checks.id });
-    return { checkId: check?.id };
+    if (!check) return { error: "That didn't save. Please try again." };
+    await recordUse(tx, check.id, { user, visitor }, addressHash);
+    return { checkId: check.id };
   });
 
-  if (!("checkId" in result) || !result.checkId) {
+  if (!("checkId" in result)) {
     return { ...result, typed: typedIn(form) };
   }
   revalidatePath("/ideas", "layout");
@@ -90,10 +92,12 @@ export async function checkAgain(ideaId: string): Promise<FormResult> {
       .insert(checks)
       .values({ ideaId: idea.id })
       .returning({ id: checks.id });
-    return { checkId: check?.id };
+    if (!check) return { error: "That didn't save. Please try again." };
+    await recordUse(tx, check.id, viewer, addressHash);
+    return { checkId: check.id };
   });
 
-  if (!("checkId" in result) || !result.checkId) return result;
+  if (!("checkId" in result)) return result;
   revalidatePath("/ideas", "layout");
   return { path: `/check/${result.checkId}` };
 }
