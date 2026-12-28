@@ -93,6 +93,7 @@ export async function checkIdea(
   signal?.addEventListener("abort", () => void close(), { once: true });
 
   const run: Run = {
+    startedAt,
     idea,
     job: "",
     needs: [],

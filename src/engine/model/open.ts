@@ -17,6 +17,7 @@ import { searchWeb } from "./web-search";
 const ANSWER_TIME = 120_000;
 const LONGEST_CLOSED = 100_000;
 const BUSY_TRIES = 5;
+const OVERLOADED_REST = 15_000;
 const LETTERS_PER_TOKEN = 3.5;
 const ANSWER_TOKENS = 1_200;
 
@@ -179,8 +180,11 @@ export class OpenModel implements Model {
       const reason = shorten(text, 160);
       const isBusy = response.status === 429 || response.status >= 500;
       if (response.status === 400 && !isLoose) this.withoutSchemas.add(model);
-      else if (isBusy) this.budgetOf(model).close(readWait(response, text));
-      else left = 0;
+      else if (isBusy) {
+        const isOverloaded = response.status >= 500 && choices.length > 1;
+        const rest = isOverloaded ? OVERLOADED_REST : readWait(response, text);
+        this.budgetOf(model).close(rest);
+      } else left = 0;
       if (left <= 0) {
         if (owner && response.status === 429) {
           throw new KeyProblem("busy", owner);

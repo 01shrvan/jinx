@@ -59,6 +59,7 @@ export type CheckOptions = {
 type StepExtras = Pick<StepEvent, "done" | "failed" | "count">;
 
 export type Run = Pick<CheckOptions, "model" | "signal"> & {
+  startedAt: number;
   idea: string;
   subject?: string;
   notice?: string;

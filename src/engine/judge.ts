@@ -10,6 +10,7 @@ import { withoutDashes } from "./text";
 import { limitedTo } from "./time";
 import type { Run, Site } from "./types";
 
+const RUNNING_LATE = 220_000;
 const PAGES_AT_ONCE = 5;
 const QUESTION_LETTERS = 3_000;
 const CLOSE_ONES = 9;
@@ -91,8 +92,9 @@ export class Judge {
       throw new Error("No site could be compared");
     }
 
-    await this.lookAgain().catch(() => undefined);
-    await this.doubleCheck().catch(() => undefined);
+    const isLate = () => Date.now() - run.startedAt > RUNNING_LATE;
+    if (!isLate()) await this.lookAgain().catch(() => undefined);
+    if (!isLate()) await this.doubleCheck().catch(() => undefined);
     await run.step("judge", "compare", `Compared ${this.compared} sites`, {
       done: true,
     });

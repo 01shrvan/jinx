@@ -20,6 +20,7 @@ type Marks = { right: number; total: number; wrong: string[] };
 
 function newRun(idea: string): Run {
   return {
+    startedAt: Date.now(),
     idea,
     job: idea,
     needs: [],

@@ -20,7 +20,7 @@ import {
 import { saveEvent } from "./save";
 
 const worker = `${hostname()}-${randomUUID().slice(0, 8)}`;
-const TIME_LIMIT = 5 * 60_000;
+const TIME_LIMIT = 7 * 60_000;
 const MAIL_RETRY = 60 * 60_000;
 const AT_ONCE = Number(process.env.CHECKS_AT_ONCE || 2);
 let stopping = false;
@@ -39,7 +39,10 @@ async function tellOwner({ id, ideaId }: ClaimedCheck) {
 async function runCheck(check: ClaimedCheck) {
   const abort = new AbortController();
   const found: { problem?: KeyProblem } = {};
-  const timeLimit = setTimeout(() => abort.abort(), TIME_LIMIT);
+  const timeLimit = setTimeout(() => {
+    found.problem ??= new KeyProblem("slow");
+    abort.abort();
+  }, TIME_LIMIT);
   const heartbeat = setInterval(async () => {
     const stillOurs = await extendLease(check.id, worker).catch(() => true);
     if (!stillOurs) abort.abort();
