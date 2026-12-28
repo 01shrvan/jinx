@@ -11,7 +11,7 @@ export function IdeaForm({
   id,
   typed,
   autoFocus,
-  note = "Takes about a minute and a half. You only need an account to save it.",
+  note = "Takes two to three minutes. You only need an account to save it.",
   className,
 }: {
   id?: string;

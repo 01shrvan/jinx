@@ -1,6 +1,8 @@
+import { once } from "node:events";
+import net from "node:net";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isPublicIp, resolvePublicIp } from "./guard";
+import { isPublicIp, resolvePublicIp, startGuard } from "./guard";
 
 const PUBLIC = [
   "4.187.247.160",
@@ -41,4 +43,22 @@ test("localhost is refused", async () => {
 
 test("a bracketed loopback address is refused", async () => {
   await assert.rejects(resolvePublicIp("[::1]"));
+});
+
+test("a half-closed connection can't hold up closing", async () => {
+  const guard = await startGuard();
+  const { port } = new URL(guard.url);
+  const socket = net.connect({
+    port: Number(port),
+    host: "127.0.0.1",
+    allowHalfOpen: true,
+  });
+  socket.on("error", () => undefined);
+  socket.write("CONNECT example.com:443 HTTP/1.1\r\nHost: example.com\r\n\r\n");
+  await once(socket, "data");
+  socket.end();
+
+  const startedAt = Date.now();
+  await guard.close();
+  assert.ok(Date.now() - startedAt < 1_000);
 });

@@ -1,37 +1,42 @@
 import type { Match, Need, Proof } from "../db/schema";
 import { pageContains, squash } from "./text";
 
-export type Comparison = { match: Match; proofs: Proof[] };
+type Page = { url: string; text: string };
 
 export function checkProofs(
   needs: Need[],
-  page: string,
+  pages: Page[],
   claims: Proof[],
 ): Proof[] {
-  const proofs = new Map<number, Proof>();
-  for (const claim of claims) {
-    const isKnown = needs.some((need) => need.id === claim.need);
-    if (!isKnown || proofs.has(claim.need)) continue;
-    if (!pageContains(page, claim.quote)) continue;
-    proofs.set(claim.need, { need: claim.need, quote: squash(claim.quote) });
+  const seen = new Set<string>();
+  return claims.flatMap(({ need, quote }) => {
+    const key = `${need} ${quote}`;
+    const isKnown = needs.some(({ id }) => id === need);
+    const page = pages.find(({ text }) => pageContains(text, quote));
+    if (!isKnown || !page || seen.has(key)) return [];
+    seen.add(key);
+    return [{ need, quote: squash(quote), url: page.url }];
+  });
+}
+
+export function pickBest(proofs: Proof[]): Proof[] {
+  const best = new Map<number, Proof>();
+  for (const proof of proofs) {
+    if (!best.has(proof.need)) best.set(proof.need, proof);
   }
-  return [...proofs.values()];
+  return [...best.values()].sort((a, b) => a.need - b.need);
 }
 
 export function compareWithIdea(
   needs: Need[],
-  page: string,
-  claims: Proof[],
+  proofs: Proof[],
   isRival: boolean,
-): Comparison {
-  const proofs = checkProofs(needs, page, claims);
-  if (!isRival || proofs.length === 0) return { match: "other", proofs };
-
-  const coreNeeds = needs.filter((need) => need.core);
-  const hasEveryCoreNeed = coreNeeds.every((need) =>
-    proofs.some((proof) => proof.need === need.id),
-  );
-  return { match: hasEveryCoreNeed ? "same" : "part", proofs };
+): Match {
+  if (!isRival || proofs.length === 0) return "other";
+  const hasEveryCoreNeed = needs
+    .filter((need) => need.core)
+    .every((need) => proofs.some((proof) => proof.need === need.id));
+  return hasEveryCoreNeed ? "same" : "part";
 }
 
 export function findGap(needs: Need[], proofs: Proof[]): string | null {

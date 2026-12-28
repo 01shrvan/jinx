@@ -113,7 +113,7 @@ export type CheckStatus = "queued" | "running" | "done" | "failed";
 export type Match = "same" | "part" | "other";
 export type SiteState = "opening" | "open" | "shut" | "gone";
 export type Need = { id: number; text: string; core: boolean };
-export type Proof = { need: number; quote: string };
+export type Proof = { need: number; quote: string; url?: string };
 export type Complaint = {
   rival: string;
   quote: string;

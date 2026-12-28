@@ -6,6 +6,12 @@ import { Burst } from "@/components/common/comic";
 import { ArrowIcon, OutsideIcon, PawIcon } from "@/components/common/icons";
 import type { Need } from "@/db/schema";
 import type { CheckSite } from "@/lib/check-state";
+import { linkToQuote } from "@/lib/quote-link";
+
+function describeMatch({ role, match }: CheckSite): string {
+  if (role === "subject") return "You typed this";
+  return match === "same" ? "Same thing" : "Part of it";
+}
 
 const SETTLE = { duration: 0.35, ease: [0.16, 1, 0.3, 1] } as const;
 
@@ -16,7 +22,15 @@ function Quotes({ site, needs }: { site: CheckSite; needs: Need[] }) {
         <li key={proof.need} className="grid grid-cols-[auto_1fr] gap-3.5">
           <PawIcon className="mt-1 size-4.5 text-spark" />
           <div>
-            <q className="text-[17px] leading-snug">{proof.quote}</q>
+            <a
+              href={linkToQuote(proof.url ?? site.url, proof.quote)}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              title="See this line on their page"
+              className="text-[17px] leading-snug decoration-spark underline-offset-4 hover:underline"
+            >
+              <q>{proof.quote}</q>
+            </a>
             <p className="mt-1 text-[13px] text-whisper">
               {needs.find((need) => need.id === proof.need)?.text}
             </p>
@@ -61,16 +75,20 @@ export function Rival({
             className="group relative block"
           >
             <span className="block aspect-[3/2] overflow-hidden rounded-xl border-2 border-sheet bg-sheet">
-              {site.screenshot && (
+              {site.screenshot ? (
                 <img
                   src={`/api/screenshots/${site.screenshot}`}
                   alt={`Homepage of ${site.name}`}
                   className="size-full object-cover object-top transition-transform duration-700 ease-settle group-hover:scale-[1.03]"
                 />
+              ) : (
+                <span className="grid size-full place-items-center px-6 text-center text-2xl font-medium break-all text-ink">
+                  {site.host}
+                </span>
               )}
             </span>
             <Burst className="absolute right-0 -bottom-10 h-28 w-40 text-xl leading-none text-on-spark md:-right-8">
-              {site.match === "same" ? "Same thing" : "Part of it"}
+              {describeMatch(site)}
             </Burst>
           </a>
           <div className="min-w-0 max-lg:pt-6">
@@ -81,6 +99,12 @@ export function Rival({
               <p className="mt-3 text-[17px] leading-snug">{site.why}</p>
             )}
             <Quotes site={site} needs={needs} />
+            {site.readAt && (
+              <p className="mt-5 text-[13px] text-whisper">
+                Its website didn&apos;t open for us, so this is from its App
+                Store page.
+              </p>
+            )}
             <div className="mt-8 flex flex-wrap items-center gap-2">
               <a
                 href={site.url}

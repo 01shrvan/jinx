@@ -9,6 +9,7 @@ export type Question<Schema extends z.ZodType> = {
   prompt: string;
   schema: Schema;
   model?: string;
+  effort?: "low" | "medium" | "high";
   signal?: AbortSignal;
 };
 

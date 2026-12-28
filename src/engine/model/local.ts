@@ -5,12 +5,14 @@ import { join } from "node:path";
 import { z } from "zod";
 import { SYSTEM_RULE } from "../prompts";
 import { shorten } from "../text";
+import { keepTrying } from "./retry";
 import {
   FAST_MODEL,
   type Model,
   type Question,
   type SearchResult,
 } from "./types";
+import { searchWeb } from "./web-search";
 
 const SEARCH_RULE =
   "Call WebSearch exactly once with the query you are given, word for word. Then reply with the word done.";
@@ -24,8 +26,6 @@ const BASE_ARGS = [
   "--no-session-persistence",
   "--setting-sources",
   "",
-  "--effort",
-  "low",
 ];
 
 type OutputLine = {
@@ -81,16 +81,36 @@ function runClaude(
 }
 
 export class LocalModel implements Model {
-  async ask<Schema extends z.ZodType>({
+  ask<Schema extends z.ZodType>(
+    question: Question<Schema>,
+  ): Promise<z.infer<Schema>> {
+    return keepTrying(() => this.askOnce(question), question.signal);
+  }
+
+  search(query: string, signal?: AbortSignal): Promise<SearchResult[]> {
+    const hasSearchKey = Boolean(process.env.TAVILY_API_KEY);
+    return keepTrying(
+      () =>
+        hasSearchKey
+          ? searchWeb(query, signal)
+          : this.searchOnce(query, signal),
+      signal,
+    );
+  }
+
+  private async askOnce<Schema extends z.ZodType>({
     prompt,
     schema,
     model = FAST_MODEL,
+    effort = "low",
     signal,
   }: Question<Schema>): Promise<z.infer<Schema>> {
     const { $schema: _, ...jsonSchema } = z.toJSONSchema(schema);
     const args = [
       "--model",
       model,
+      "--effort",
+      effort,
       "--tools",
       "",
       "--system-prompt",
@@ -106,10 +126,15 @@ export class LocalModel implements Model {
     return schema.parse(answer.structured_output);
   }
 
-  async search(query: string, signal?: AbortSignal): Promise<SearchResult[]> {
+  private async searchOnce(
+    query: string,
+    signal?: AbortSignal,
+  ): Promise<SearchResult[]> {
     const args = [
       "--model",
       FAST_MODEL,
+      "--effort",
+      "low",
       "--tools",
       "WebSearch",
       "--allowedTools",

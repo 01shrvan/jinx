@@ -1,3 +1,6 @@
+import { type App, searchApps } from "./apps";
+import { getJson } from "./get-json";
+import { brandOf } from "./names";
 import { squash } from "./text";
 
 export type Comment = {
@@ -14,28 +17,11 @@ type HackerNewsComment = {
   comment_text: string | null;
 };
 
-type AppStoreApp = { trackId: number; trackName: string; trackViewUrl: string };
-
 type AppStoreReview = {
   title: { label: string };
   content: { label: string };
   "im:rating"?: { label: string };
 };
-
-async function getJson<T>(
-  url: string,
-  signal?: AbortSignal,
-): Promise<T | null> {
-  const timeout = AbortSignal.timeout(8_000);
-  try {
-    const response = await fetch(url, {
-      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-    });
-    return response.ok ? ((await response.json()) as T) : null;
-  } catch {
-    return null;
-  }
-}
 
 function plainText(html: string): string {
   const text = html
@@ -84,22 +70,10 @@ async function hackerNewsComments(
 async function findApp(
   rival: Rival,
   signal?: AbortSignal,
-): Promise<AppStoreApp | null> {
-  const params = new URLSearchParams({
-    entity: "software",
-    limit: "3",
-    term: rival.name,
-  });
-  const page = await getJson<{ results: AppStoreApp[] }>(
-    `https://itunes.apple.com/search?${params}`,
-    signal,
-  );
-  const wanted = rival.name.toLowerCase();
-  const matches = (page?.results ?? []).filter((app) => {
-    const name = app.trackName.toLowerCase();
-    return name === wanted || name.split(/[:\-–|]/)[0]?.trim() === wanted;
-  });
-  return matches[0] ?? null;
+): Promise<App | null> {
+  const apps = await searchApps(rival.name, 5, signal);
+  const brand = brandOf(rival.name);
+  return apps.find((app) => brandOf(app.trackName) === brand) ?? null;
 }
 
 async function appStoreReviews(

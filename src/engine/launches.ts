@@ -1,3 +1,5 @@
+import { getJson } from "./get-json";
+
 export type Launch = { name: string; url: string; source: string };
 
 type Post = { title: string; url?: string; created_at: string };
@@ -8,18 +10,6 @@ type Repo = {
   html_url: string;
   stargazers_count: number;
 };
-
-async function getJson<T>(
-  url: string,
-  signal?: AbortSignal,
-): Promise<T | null> {
-  const timeout = AbortSignal.timeout(10_000);
-  const response = await fetch(url, {
-    headers: { "user-agent": "jinx" },
-    signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-  });
-  return response.ok ? ((await response.json()) as T) : null;
-}
 
 function uniqueByUrl(launches: Launch[]): Launch[] {
   return [...new Map(launches.map((item) => [item.url, item])).values()];

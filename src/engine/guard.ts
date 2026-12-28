@@ -93,10 +93,18 @@ export async function startGuard() {
         socket.pipe(upstream);
       });
       upstream.on("error", () => socket.destroy());
+      upstream.on("close", () => socket.destroy());
       socket.on("close", () => upstream.destroy());
+      if (socket.destroyed) upstream.destroy();
     } catch {
       socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
     }
+  });
+
+  const connections = new Set<net.Socket>();
+  server.on("connection", (socket) => {
+    connections.add(socket);
+    socket.on("close", () => connections.delete(socket));
   });
 
   await new Promise<void>((resolve) =>
@@ -105,7 +113,7 @@ export async function startGuard() {
   const { port } = server.address() as AddressInfo;
 
   async function close() {
-    server.closeAllConnections();
+    for (const socket of connections) socket.destroy();
     await new Promise((resolve) => server.close(resolve));
   }
 

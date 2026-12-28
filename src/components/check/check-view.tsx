@@ -2,8 +2,11 @@
 
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from "nuqs";
 import { useRef } from "react";
+import { appButton } from "@/components/common/app-button";
+import { Link } from "@/components/common/link";
 import { Tabs } from "@/components/common/tabs";
 import { Backdrop } from "@/components/theme/backdrop";
+import { rankSites } from "@/engine/rank";
 import type { CheckSite, CheckState } from "@/lib/check-state";
 import { cn } from "@/lib/utils";
 import { CatStrip } from "./cat-strip";
@@ -15,31 +18,25 @@ import { useCheck } from "./use-check";
 
 const SHOW = ["all", "same", "part"] as const;
 
-function rank(site: CheckSite): number {
-  if (site.match === "same") return 0;
-  if (site.match === "part") return 1;
-  return site.state === "open" ? 2 : 3;
-}
-
 function listCards(sites: CheckSite[]): CheckSite[] {
-  return sites
-    .filter((site) => site.match !== "other")
-    .filter((site) => site.state === "open" || site.state === "opening")
-    .sort(
-      (a, b) =>
-        rank(a) - rank(b) ||
-        b.proofs.length - a.proofs.length ||
-        a.position - b.position,
-    );
+  return rankSites(
+    sites.filter(
+      (site) =>
+        site.match !== "other" &&
+        (site.state === "open" || site.state === "opening"),
+    ),
+  );
 }
 
 function describeProgress(state: CheckState, same: number, part: number) {
   if (state.failed) return "Something broke while checking. Try it again.";
   if (state.verdict) {
-    return `${same} doing the same thing, ${part} doing part of it. Checked in ${state.seconds} seconds.`;
+    const time = `Checked in ${state.seconds} seconds.`;
+    if (state.needs.length === 0) return time;
+    return `${same} doing the same thing, ${part} doing part of it. ${time}`;
   }
   if (state.steps.length === 0) return "Waiting for a free cat.";
-  return "Each card turns over when its site opens. It takes about a minute and a half.";
+  return "Each card turns over when its site opens. It takes two to three minutes.";
 }
 
 export function CheckView({
@@ -71,14 +68,17 @@ export function CheckView({
   const rivalRef = useRef<HTMLDivElement>(null);
 
   const isOver = state.verdict !== null || state.failed;
+  const isOnlyAnswer = state.verdict !== null && state.needs.length === 0;
   const cards = listCards(state.sites);
-  const rivals = cards.filter((site) => site.match !== null);
+  const subject = cards.find((site) => site.role === "subject");
+  const rivals = cards.filter((site) => site.match);
   const same = rivals.filter((site) => site.match === "same").length;
   const part = rivals.length - same;
+  const everyone = subject ? [subject, ...rivals] : rivals;
 
   const isFiltered = isOver && show !== "all";
   const shown = isOver
-    ? rivals.filter((site) => !isFiltered || site.match === show)
+    ? everyone.filter((site) => !isFiltered || site.match === show)
     : cards;
   const index = Math.min(Math.max(place, 1), Math.max(shown.length, 1)) - 1;
   const picked = isOver ? shown[index] : undefined;
@@ -93,11 +93,16 @@ export function CheckView({
   }
 
   return (
-    <main className={cn("flex min-h-dvh flex-col", !isOver && "md:h-dvh")}>
+    <main
+      className={cn(
+        "flex min-h-dvh flex-col",
+        (!isOver || isOnlyAnswer) && "md:h-dvh",
+      )}
+    >
       <header
         className={cn(
           "sticky top-0 flex min-h-100 justify-center overflow-hidden px-5 pt-28 text-center",
-          isOver ? "h-[66dvh]" : "flex-1",
+          isOver && !isOnlyAnswer ? "h-[66dvh]" : "flex-1",
         )}
       >
         <Backdrop />
@@ -112,11 +117,20 @@ export function CheckView({
           <p aria-live="polite" className="mt-4 text-[15px]">
             {describeProgress(state, same, part)}
           </p>
+          {isOnlyAnswer && (
+            <Link
+              href={`/new?idea=${encodeURIComponent(idea)}`}
+              className={appButton({ tone: "spark", className: "mt-7" })}
+            >
+              Change it and try again
+            </Link>
+          )}
         </div>
       </header>
 
       <div
         className={cn(
+          isOnlyAnswer && "hidden",
           "relative bg-page transition-colors duration-500",
           isOver ? "pb-24" : "pb-9",
         )}
@@ -143,7 +157,7 @@ export function CheckView({
             !isOver && "hidden",
           )}
         >
-          {isOver && (
+          {isOver && everyone.length > 0 && (
             <div>
               <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
                 <Tabs
@@ -154,7 +168,7 @@ export function CheckView({
                     void setPlace(1);
                   }}
                   tabs={[
-                    { value: "all", label: "All", count: same + part },
+                    { value: "all", label: "All", count: everyone.length },
                     { value: "same", label: "Same thing", count: same },
                     { value: "part", label: "Part of it", count: part },
                   ]}
@@ -177,7 +191,9 @@ export function CheckView({
           {isOver && state.needs.length > 0 && (
             <section>
               <h2 className="text-2xl font-medium tracking-tight md:text-[32px]">
-                What makes it your idea
+                {subject
+                  ? `What ${subject.name} does`
+                  : "What makes it your idea"}
               </h2>
               <p className="mt-2 mb-6 text-[15px] text-whisper">
                 Each green paw is a rival whose own page says so. Pick one to
@@ -198,7 +214,7 @@ export function CheckView({
             </section>
           )}
           <Complaints complaints={state.complaints} />
-          {isOver && (
+          {isOver && state.needs.length > 0 && (
             <section>
               <h2 className="mb-6 text-2xl font-medium tracking-tight md:text-[32px]">
                 The cats who looked

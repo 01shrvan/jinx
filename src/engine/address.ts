@@ -31,9 +31,26 @@ const IGNORED_SITES = new Set([
   "t.co",
   "amazon.com",
   "stackoverflow.com",
-  "softwareadvice.com",
-  "alternativeto.net",
   "intercom.help",
+]);
+
+const DIRECTORIES = new Set([
+  "alternativeto",
+  "appsumo",
+  "capterra",
+  "crozdesk",
+  "fitgap",
+  "futurepedia",
+  "getapp",
+  "libhunt",
+  "saashub",
+  "serchen",
+  "slashdot",
+  "softwareadvice",
+  "sugggest",
+  "theresanaiforthat",
+  "toolify",
+  "webcatalog",
 ]);
 
 const SHARED_HOSTS = new Set([
@@ -57,11 +74,16 @@ const PRIVATE_NAME = /\.(local|internal|localhost|lan|home|arpa)$/;
 
 export type Address = { url: string; host: string; key: string };
 
-function isIgnored(host: string): boolean {
+export function isIgnoredHost(host: string): boolean {
   const parts = host.split(".");
-  return parts.some((_, index) =>
-    IGNORED_SITES.has(parts.slice(index).join(".")),
+  return parts.some(
+    (part, index) =>
+      DIRECTORIES.has(part) || IGNORED_SITES.has(parts.slice(index).join(".")),
   );
+}
+
+export function isSharedHost(host: string): boolean {
+  return SHARED_HOSTS.has(host);
 }
 
 function sharedHostAddress(url: URL, host: string): Address | null {
@@ -87,7 +109,7 @@ function sharedHostAddress(url: URL, host: string): Address | null {
   return { url: url.href, host, key: `${host}/${path}` };
 }
 
-export function parseAddress(raw: string): Address | null {
+export function parseAddress(raw: string, isTyped = false): Address | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -103,8 +125,8 @@ export function parseAddress(raw: string): Address | null {
   if (!host.includes(".") || isNumeric || PRIVATE_NAME.test(host)) return null;
 
   url.hash = "";
-  if (SHARED_HOSTS.has(host)) return sharedHostAddress(url, host);
-  if (isIgnored(host)) return null;
+  if (isSharedHost(host)) return sharedHostAddress(url, host);
+  if (!isTyped && isIgnoredHost(host)) return null;
   return { url: url.href, host, key: host };
 }
 

@@ -22,6 +22,8 @@ export async function saveEvent(checkId: string, event: CheckEvent) {
         .onConflictDoUpdate({
           target: [sites.checkId, sites.key],
           set: {
+            host: site.host,
+            url: site.url,
             state: site.state,
             note: site.note,
             screenshot: site.screenshot,

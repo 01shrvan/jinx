@@ -5,6 +5,7 @@ import { client, db } from "../db";
 import { removals } from "../db/schema";
 import { checkIdea } from "../engine/check";
 import { createModel } from "../engine/model";
+import { within } from "../engine/time";
 import { saveScreenshot } from "../lib/screenshots";
 import { emailNewRivals, findNewRivals } from "./alerts";
 import {
@@ -38,7 +39,7 @@ async function runCheck(check: ClaimedCheck) {
       .from(removals)
       .where(eq(removals.state, "hidden"));
 
-    const result = await checkIdea(check.idea, {
+    const checking = checkIdea(check.idea, {
       model,
       signal: abort.signal,
       saveScreenshot,
@@ -47,6 +48,7 @@ async function runCheck(check: ClaimedCheck) {
         if (!abort.signal.aborted) await saveEvent(check.id, event);
       },
     });
+    const result = await within(TIME_LIMIT + 10_000, checking);
     console.log(`${check.id} done in ${result.seconds}s`);
 
     if (check.reason === "watch") {

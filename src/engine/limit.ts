@@ -3,15 +3,15 @@ export function createLimit(max: number) {
   let active = 0;
 
   return async function limit<T>(work: () => Promise<T>): Promise<T> {
-    if (active >= max) {
-      await new Promise<void>((resolve) => waiting.push(resolve));
-    }
-    active += 1;
+    if (active < max) active += 1;
+    else await new Promise<void>((resolve) => waiting.push(resolve));
+
     try {
       return await work();
     } finally {
-      active -= 1;
-      waiting.shift()?.();
+      const next = waiting.shift();
+      if (next) next();
+      else active -= 1;
     }
   };
 }

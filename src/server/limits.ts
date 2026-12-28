@@ -1,7 +1,19 @@
 import "server-only";
 
 import { createHmac } from "node:crypto";
-import { and, asc, count, eq, gt, isNull, lt, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  eq,
+  gt,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { headers } from "next/headers";
 import { db } from "@/db";
 import { checks, removals, uses } from "@/db/schema";
@@ -47,6 +59,11 @@ async function listUses(
         isRecent,
         samePerson,
         or(isNull(checks.id), ne(checks.status, "failed")),
+        or(
+          isNull(checks.id),
+          ne(checks.status, "done"),
+          isNotNull(checks.needs),
+        ),
       ),
     )
     .orderBy(asc(uses.createdAt));
