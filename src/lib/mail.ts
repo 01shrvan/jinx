@@ -1,9 +1,13 @@
+import { createHash } from "node:crypto";
+import { BRAND } from "./brand";
+
 export type Mail = { to: string; subject: string; text: string; key?: string };
+type Problem = { code?: string; message?: string };
 
 const OUTBOX = ".data/outbox";
 
 export function canSendMail(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.ALERT_FROM);
+  return Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM);
 }
 
 export function savesMailLocally(): boolean {
@@ -27,19 +31,42 @@ export async function findLocalLink(to: string): Promise<string | null> {
   return /https?:\S+/.exec(text)?.[0] ?? null;
 }
 
+function toUuid(key: string): string {
+  const hash = createHash("sha256").update(key).digest("hex");
+  return [
+    hash.slice(0, 8),
+    hash.slice(8, 12),
+    `4${hash.slice(13, 16)}`,
+    `8${hash.slice(17, 20)}`,
+    hash.slice(20, 32),
+  ].join("-");
+}
+
 export async function sendMail(mail: Mail) {
   if (savesMailLocally()) return saveLocally(mail);
   if (!canSendMail()) throw new Error("Email isn't set up yet");
 
   const { to, subject, text, key } = mail;
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
-      authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "api-key": process.env.BREVO_API_KEY ?? "",
       "content-type": "application/json",
-      ...(key && { "idempotency-key": key.slice(0, 256) }),
     },
-    body: JSON.stringify({ from: process.env.ALERT_FROM, to, subject, text }),
+    body: JSON.stringify({
+      sender: { name: BRAND, email: process.env.MAIL_FROM },
+      to: [{ email: to }],
+      subject,
+      textContent: text,
+      ...(key && { headers: { idempotencyKey: toUuid(key) } }),
+    }),
+    signal: AbortSignal.timeout(10_000),
   });
-  if (!response.ok) throw new Error(`Email failed with ${response.status}`);
+  if (response.ok) return;
+
+  const problem = (await response.json().catch(() => null)) as Problem | null;
+  if (key && problem?.code === "duplicate_parameter") return;
+  throw new Error(
+    `Email failed with ${response.status}: ${problem?.message ?? "no reason given"}`,
+  );
 }
