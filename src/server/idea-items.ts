@@ -29,6 +29,7 @@ export const loadIdeas = cache(async () => {
       status: check.status,
       date: formatDate(check.createdAt),
       verdict: check.verdict,
+      wasSearched: check.needs !== null,
       same: matches?.same ?? 0,
       part: matches?.part ?? 0,
       rivals: matches?.closest ?? [],

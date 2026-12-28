@@ -9,8 +9,14 @@ const hoursAgo = (hours: number) =>
 test("unused checks are counted", () => {
   assert.deepEqual(workOutAllowance([hoursAgo(2)], 3, now), {
     left: 2,
+    perDay: 3,
+    nextBack: "in about 22 hours",
     note: "2 of 3 free checks left",
   });
+});
+
+test("with nothing used there is nothing to wait for", () => {
+  assert.equal(workOutAllowance([], 3, now).nextBack, null);
 });
 
 test("at the limit it says when the oldest check comes back", () => {

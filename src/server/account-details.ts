@@ -1,0 +1,52 @@
+import "server-only";
+
+import { headers } from "next/headers";
+import { describeDevice } from "@/lib/device";
+import { auth } from "./auth";
+import { getAllowance } from "./limits";
+import { getSession, getViewer } from "./viewer";
+
+const formatDate = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+}).format;
+
+const LOGIN_NAMES: Record<string, string> = {
+  google: "Google",
+  github: "GitHub",
+};
+
+export async function loadAccount() {
+  const viewer = await getViewer();
+  const current = await getSession();
+  if (!viewer.user || !current) return null;
+
+  const options = { headers: await headers() };
+  const [sessions, logins, allowance] = await Promise.all([
+    auth.api.listSessions(options),
+    auth.api.listUserAccounts(options),
+    getAllowance(viewer),
+  ]);
+
+  return {
+    user: viewer.user,
+    joined: formatDate(current.user.createdAt),
+    allowance,
+    hasPassword: logins.some(({ providerId }) => providerId === "credential"),
+    logins: logins.flatMap(({ providerId }) => LOGIN_NAMES[providerId] ?? []),
+    devices: sessions
+      .map(({ id, userAgent, createdAt }) => ({
+        id,
+        name: describeDevice(userAgent),
+        since: formatDate(createdAt),
+        isThisOne: id === current.session.id,
+      }))
+      .sort((a, b) => Number(b.isThisOne) - Number(a.isThisOne)),
+  };
+}
+
+export type AccountDetails = NonNullable<
+  Awaited<ReturnType<typeof loadAccount>>
+>;

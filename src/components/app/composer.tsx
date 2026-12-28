@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { appButton } from "@/components/common/app-button";
 import { ArrowIcon, YarnIcon } from "@/components/common/icons";
+import { Link } from "@/components/common/link";
 import type { Allowance } from "@/lib/allowance";
 import { useStartCheck } from "@/lib/use-start-check";
 import { cn } from "@/lib/utils";
@@ -16,9 +17,11 @@ const EXAMPLES = [
 export function Composer({
   typed,
   allowance,
+  signedIn,
 }: {
   typed: string;
   allowance: Allowance;
+  signedIn: boolean;
 }) {
   const { result, submit, isPending } = useStartCheck();
   const [idea, setIdea] = useState(typed);
@@ -46,7 +49,7 @@ export function Composer({
           maxLength={400}
           autoFocus
           aria-label="What do you want to build?"
-          placeholder="An app that..."
+          placeholder="An app that... or just a name, like granola.ai"
           className="block field-sizing-content max-h-52 min-h-19 w-full resize-none bg-transparent px-4 pt-4 text-[17px] leading-snug outline-none placeholder:text-whisper/70"
         />
         <div className="flex items-end justify-between gap-4 p-2.5 pl-4">
@@ -57,7 +60,17 @@ export function Composer({
               result.error || isUsedUp ? "text-words" : "text-whisper",
             )}
           >
-            {result.error ?? allowance.note}
+            {result.error ??
+              (signedIn ? (
+                <Link
+                  href="/account"
+                  className="underline-offset-4 hover:underline"
+                >
+                  {allowance.note}
+                </Link>
+              ) : (
+                allowance.note
+              ))}
           </p>
           <button
             type="submit"

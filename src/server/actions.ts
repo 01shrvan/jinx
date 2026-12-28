@@ -6,11 +6,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { alerts, checks, ideas, removals, sites } from "@/db/schema";
+import { alerts, checks, ideas, removals } from "@/db/schema";
 import { canStartChecks } from "@/lib/open-to";
-import { deleteScreenshots } from "@/lib/screenshots";
 import { findOwnCheck } from "./checks";
 import { findLimit, hasAskedTooOften, hashAddress, recordUse } from "./limits";
+import { removeIdeas } from "./remove-ideas";
 import { ensureVisitor, getViewer, ownedBy } from "./viewer";
 
 export type FormResult = {
@@ -31,7 +31,7 @@ function typedIn(form: FormData): Record<string, string> {
 const ideaSchema = z
   .string()
   .trim()
-  .min(12, "Say a little more about what it does.")
+  .min(2, "Type a few words, a name or an address.")
   .max(400, "Keep it under 400 letters.");
 const idSchema = z.uuid();
 
@@ -142,14 +142,7 @@ export async function deleteIdea(ideaId: string) {
     eq(ideas.id, idSchema.parse(ideaId)),
     ownedBy(await getViewer()),
   );
-  const pictures = await db
-    .select({ id: sites.screenshot })
-    .from(sites)
-    .innerJoin(checks, eq(checks.id, sites.checkId))
-    .innerJoin(ideas, eq(ideas.id, checks.ideaId))
-    .where(own);
-  await db.delete(ideas).where(own);
-  await deleteScreenshots(pictures.flatMap((picture) => picture.id ?? []));
+  await removeIdeas(own);
   revalidatePath("/ideas", "layout");
 }
 

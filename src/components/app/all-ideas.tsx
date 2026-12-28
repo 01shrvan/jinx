@@ -8,12 +8,12 @@ import { SittingCat } from "@/components/common/cat";
 import { LensIcon, PlusIcon } from "@/components/common/icons";
 import { Link } from "@/components/common/link";
 import { Tabs } from "@/components/common/tabs";
-import { Backdrop } from "@/components/theme/backdrop";
 import type { IdeaItem, NewRival } from "@/lib/idea-item";
 import { HOME } from "@/lib/next-path";
 import { useCatPanel } from "@/lib/use-cat-panel";
 import { IdeaCard } from "./idea-card";
 import { NewRivals } from "./new-rivals";
+import { PageTop } from "./page-top";
 
 const VIEWS = ["all", "watching", "new"] as const;
 type View = (typeof VIEWS)[number];
@@ -76,18 +76,10 @@ export function AllIdeas({
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 flex h-76 shrink-0 justify-center overflow-hidden px-5 pt-30 text-center">
-        <Backdrop />
-        <div className="absolute inset-x-0 top-0 h-4/5 bg-linear-to-b from-room via-room/65 to-transparent" />
-        <div className="relative arrive">
-          <h1 className="text-[34px] leading-tight font-medium tracking-tight md:text-[48px]">
-            My ideas
-          </h1>
-          <p className="mt-2 text-[15px]">
-            {describeCount(ideas.length, watched.length)}
-          </p>
-        </div>
-      </header>
+      <PageTop
+        title="My ideas"
+        text={describeCount(ideas.length, watched.length)}
+      />
 
       <div className="relative flex-1 bg-page pb-20">
         <div className="mx-auto max-w-290 px-5 pt-7 md:px-8">

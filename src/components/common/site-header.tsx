@@ -1,4 +1,5 @@
 import { Link } from "@/components/common/link";
+import { catSeed } from "@/lib/cat-seed";
 import { BRAND } from "@/lib/brand";
 import { HOME } from "@/lib/next-path";
 import { getViewer } from "@/server/viewer";
@@ -50,7 +51,7 @@ export async function SiteHeader() {
               align="end"
               className="ml-1.5 rounded-full border-2 border-eye transition-transform duration-300 ease-settle hover:scale-108"
             >
-              <UserCat seed={user.id} className="size-8.5 rounded-full" />
+              <UserCat seed={catSeed(user)} className="size-8.5 rounded-full" />
             </AccountMenu>
           )}
         </nav>

@@ -1,6 +1,11 @@
 import type { BetterAuthOptions } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { BRAND } from "@/lib/brand";
+import { isCatSeed } from "@/lib/cat-seed";
 import type { Mail } from "@/lib/mail";
 import { hasEmailInside, isStrongPassword } from "@/lib/password";
 
@@ -10,27 +15,52 @@ const PASSWORD_PATHS = [
   "/reset-password",
 ];
 
-const refuseWeakPasswords = createAuthMiddleware(async ({ path, body }) => {
-  if (!PASSWORD_PATHS.includes(path)) return;
-  const password = String(body?.newPassword ?? body?.password ?? "");
-  if (!isStrongPassword(password)) {
-    throw new APIError("BAD_REQUEST", {
-      code: "PASSWORD_TOO_WEAK",
-      message: "Password is too weak",
-    });
+function refuse(code: string, message: string): never {
+  throw new APIError("BAD_REQUEST", { code, message });
+}
+
+const refuseBadInput = createAuthMiddleware(async (ctx) => {
+  const { path, body } = ctx;
+
+  if (path === "/update-user") {
+    const { name, image } = body ?? {};
+    const isGoodName =
+      typeof name === "string" && name.trim() !== "" && name.length <= 40;
+    if (name !== undefined && !isGoodName) {
+      refuse("NAME_NOT_ALLOWED", "That name can't be used");
+    }
+    if (image !== undefined && !isCatSeed(image)) {
+      refuse("IMAGE_NOT_ALLOWED", "That picture can't be used");
+    }
   }
-  if (hasEmailInside(password, String(body?.email ?? ""))) {
-    throw new APIError("BAD_REQUEST", {
-      code: "PASSWORD_HAS_EMAIL",
-      message: "Password contains the email",
-    });
+
+  if (path === "/delete-user" && !body?.password) {
+    const session = await getSessionFromCtx(ctx);
+    const login =
+      session &&
+      (await ctx.context.internalAdapter.findCredentialAccount(
+        session.user.id,
+      ));
+    if (login) refuse("PASSWORD_NEEDED", "Password is needed");
+  }
+
+  if (PASSWORD_PATHS.includes(path)) {
+    const password = String(body?.newPassword ?? body?.password ?? "");
+    if (!isStrongPassword(password)) {
+      refuse("PASSWORD_TOO_WEAK", "Password is too weak");
+    }
+    const email =
+      body?.email ?? (await getSessionFromCtx(ctx))?.user.email ?? "";
+    if (hasEmailInside(password, String(email))) {
+      refuse("PASSWORD_HAS_EMAIL", "Password contains the email");
+    }
   }
 });
 
 export function emailSignIn(send: (mail: Mail) => Promise<void>) {
   return {
     emailAndPassword: { enabled: true, minPasswordLength: 10 },
-    hooks: { before: refuseWeakPasswords },
+    hooks: { before: refuseBadInput },
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,

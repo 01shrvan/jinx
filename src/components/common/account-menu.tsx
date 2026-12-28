@@ -6,7 +6,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSignOut } from "@/lib/use-sign-out";
 import { AppMenuContent, AppMenuItem } from "./app-menu";
-import { CatFlapIcon, ClosedEyeIcon, LensIcon, YarnIcon } from "./icons";
+import {
+  CatFlapIcon,
+  ClosedEyeIcon,
+  CollarBellIcon,
+  LensIcon,
+  YarnIcon,
+} from "./icons";
 import { Link } from "./link";
 
 export function AccountMenu({
@@ -30,6 +36,11 @@ export function AccountMenu({
         <p className="mb-1 truncate border-b border-line px-2.5 pt-1.5 pb-2.5 text-[13px] text-whisper">
           {email}
         </p>
+        <AppMenuItem asChild>
+          <Link href="/account">
+            <CollarBellIcon /> My account
+          </Link>
+        </AppMenuItem>
         <AppMenuItem asChild>
           <Link href="/how-it-works">
             <LensIcon /> How it works

@@ -14,7 +14,12 @@ const VISITOR_COOKIE = "jinx_visitor";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 export type Viewer = {
-  user: { id: string; name: string; email: string } | null;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    image?: string | null;
+  } | null;
   visitor: string | null;
 };
 

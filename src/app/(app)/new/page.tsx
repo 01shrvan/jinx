@@ -13,7 +13,13 @@ export default async function NewCheckPage({
   const { idea } = await searchParams;
   const typed = typeof idea === "string" ? idea.slice(0, 400) : "";
 
+  const viewer = await getViewer();
+
   return (
-    <Home typed={typed} allowance={await getAllowance(await getViewer())} />
+    <Home
+      typed={typed}
+      allowance={await getAllowance(viewer)}
+      signedIn={viewer.user !== null}
+    />
   );
 }

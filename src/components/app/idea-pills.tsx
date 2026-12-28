@@ -6,6 +6,7 @@ export function IdeaPills({ idea }: { idea: IdeaItem }) {
   if (status === "queued") return <Pill tone="quiet">Waiting</Pill>;
   if (status === "running") return <Pill tone="busy">Checking now</Pill>;
   if (status === "failed") return <Pill tone="quiet">Didn&apos;t finish</Pill>;
+  if (!idea.wasSearched) return <Pill tone="quiet">Not checked</Pill>;
 
   return (
     <span className="flex flex-wrap gap-1.5">

@@ -18,6 +18,7 @@ export type IdeaItem = {
   part: number;
   fresh: number;
   verdict: string | null;
+  wasSearched: boolean;
   rivals: Rival[];
 };
 
@@ -29,10 +30,12 @@ export type NewRival = {
   idea: string;
 };
 
-export function describeIdea({ status, same, part }: IdeaItem): string {
+export function describeIdea(idea: IdeaItem): string {
+  const { status, same, part, wasSearched } = idea;
   if (status === "queued") return "Waiting to start";
   if (status === "running") return "Checking now";
   if (status === "failed") return "Didn't finish";
+  if (!wasSearched) return "Needs a clearer idea";
   if (same + part === 0) return "Found nobody doing this";
   if (same === 0) return `${part} doing part of it`;
   return `${same} doing the same thing`;

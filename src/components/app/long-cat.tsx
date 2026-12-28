@@ -21,7 +21,7 @@ const ROOM_BETWEEN = 58;
 const PILL =
   "rounded-full px-3.5 py-2 text-words/75 transition-colors hover:bg-wash hover:text-words max-sm:px-2.5";
 
-export type Account = { id: string; email: string } | null;
+export type Account = { name: string; email: string; cat: string } | null;
 
 function Paws({ isOut }: { isOut: boolean }) {
   return (
@@ -186,7 +186,7 @@ export function LongCat({
                     className="ml-1.5 rounded-full border-2 border-spark transition-transform duration-300 ease-settle hover:scale-108"
                   >
                     <UserCat
-                      seed={account.id}
+                      seed={account.cat}
                       className="size-8.5 rounded-full"
                     />
                   </button>
@@ -207,7 +207,7 @@ export function LongCat({
               )}
               {shown === "themes" && <ThemesPanel />}
               {shown === "account" && account && (
-                <AccountPanel email={account.email} />
+                <AccountPanel name={account.name} email={account.email} />
               )}
             </Stretch>
           </div>

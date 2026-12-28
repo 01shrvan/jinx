@@ -4,11 +4,14 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { haveIBeenPwned } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { ideas } from "@/db/schema";
 import { BRAND } from "@/lib/brand";
 import { findLocalHosts } from "@/lib/local-network";
 import { sendMail } from "@/lib/mail";
 import { emailSignIn } from "./email-sign-in";
+import { removeIdeas } from "./remove-ideas";
 
 const {
   GITHUB_CLIENT_ID,
@@ -58,6 +61,11 @@ export const auth = betterAuth({
   ...emailSignIn(sendMail),
   socialProviders,
   rateLimit: { enabled: true, storage: "database" },
-  user: { deleteUser: { enabled: true } },
+  user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: ({ id }) => removeIdeas(eq(ideas.userId, id)),
+    },
+  },
   plugins: [haveIBeenPwned(), nextCookies()],
 });
