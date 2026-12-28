@@ -3,6 +3,9 @@ export function describeAuthError(
   status: number,
 ): string {
   if (status === 429) return "Too many tries. Wait a minute and try again.";
+  if (status >= 500) {
+    return "Jinx isn't answering right now. Wait a minute and try again.";
+  }
   switch (code) {
     case "INVALID_EMAIL_OR_PASSWORD":
       return "That email and password don't match.";
