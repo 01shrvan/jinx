@@ -1,19 +1,30 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { cookies } from "next/headers";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { PageCat } from "@/components/common/page-cat";
 import { BRAND, PROMISE, TAGLINE } from "@/lib/brand";
+import { readColors } from "@/lib/colors";
+import { SITE_URL } from "@/lib/site-url";
 import { parseTheme, THEME_COOKIE } from "@/lib/themes";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3400"),
+  metadataBase: new URL(SITE_URL),
   title: { default: `${BRAND} | ${TAGLINE}`, template: `%s | ${BRAND}` },
   description: PROMISE,
+  applicationName: BRAND,
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: BRAND, locale: "en_IN", url: "./" },
+  twitter: { card: "summary_large_image" },
 };
+
+export async function generateViewport(): Promise<Viewport> {
+  const { ink } = await readColors();
+  return { themeColor: ink };
+}
 
 export default async function RootLayout({
   children,
