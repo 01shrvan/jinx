@@ -1,16 +1,9 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../db";
-import {
-  aiKeys,
-  checks,
-  events,
-  ideas,
-  sites,
-  testers,
-  user,
-} from "../db/schema";
+import { aiKeys, checks, events, ideas, sites, user } from "../db/schema";
 
 const MAX_ATTEMPTS = 3;
+const isWaiting = sql`${checks.attempts} < ${MAX_ATTEMPTS} and (${checks.status} = 'queued' or (${checks.status} = 'running' and ${checks.leaseUntil} < now()))`;
 
 export type ClaimedCheck = {
   id: string;
@@ -25,9 +18,7 @@ export async function claimCheck(worker: string): Promise<ClaimedCheck | null> {
     const [next] = await tx
       .select({ id: checks.id })
       .from(checks)
-      .where(
-        sql`${checks.attempts} < ${MAX_ATTEMPTS} and (${checks.status} = 'queued' or (${checks.status} = 'running' and ${checks.leaseUntil} < now()))`,
-      )
+      .where(isWaiting)
       .orderBy(sql`(${checks.reason} = 'watch')`, checks.createdAt)
       .limit(1)
       .for("update", { skipLocked: true });
@@ -69,6 +60,10 @@ export async function claimCheck(worker: string): Promise<ClaimedCheck | null> {
       attempts: claimed.attempts,
     };
   });
+}
+
+export async function isCheckWaiting(checkId: string): Promise<boolean> {
+  return (await db.$count(checks, and(eq(checks.id, checkId), isWaiting))) > 0;
 }
 
 export async function extendLease(
@@ -129,7 +124,6 @@ export async function failAbandoned() {
 const canRun = sql`exists (
   select 1 from ${aiKeys}
   join ${user} on ${user.id} = ${aiKeys.userId} and ${user.emailVerified}
-  join ${testers} on ${testers.email} in (lower(${user.email}), 'everyone')
   where ${aiKeys.userId} = ${ideas.userId}
 )`;
 

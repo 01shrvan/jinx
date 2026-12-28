@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { z } from "zod";
 import {
   findOwnCheck,
@@ -7,9 +8,11 @@ import {
 } from "@/server/checks";
 import { takeStream } from "@/server/streams";
 import { getViewer } from "@/server/viewer";
+import { runNextCheck } from "@/server/run-next-check";
+import { isCheckWaiting } from "@/worker/queue";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const STREAM_TIME = 55_000;
 const POLL_EVERY = 350;
@@ -35,6 +38,8 @@ export async function GET(
     const missed = await readEvents(checkId, lastSeq);
     if (missed.length === 0) return new Response(null, { status: 204 });
   }
+
+  if (await isCheckWaiting(checkId)) after(runNextCheck);
 
   const release = takeStream(viewer.user?.id ?? viewer.visitor ?? "");
   if (!release) {

@@ -38,7 +38,7 @@ function describeProgress(state: CheckState, same: number, part: number) {
     return `${same} doing the same thing, ${part} doing part of it. ${time}`;
   }
   if (state.steps.length === 0) return "Waiting for a free cat.";
-  return "Each card turns over when its site opens. It takes two to three minutes.";
+  return "Each card turns over when its site opens. It takes three to four minutes.";
 }
 
 export function CheckView({

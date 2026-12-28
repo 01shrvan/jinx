@@ -11,7 +11,9 @@ import { withoutDashes } from "./text";
 import { limitedTo } from "./time";
 import type { Run, Site } from "./types";
 
-const RUNNING_LATE = 220_000;
+const RUNNING_LATE = 180_000;
+const COMPARE_UNTIL = 230_000;
+const SHORTEST_COMPARE = 15_000;
 const PAGES_AT_ONCE = 5;
 const QUESTION_LETTERS = 3_000;
 const CLOSE_ONES = 9;
@@ -37,6 +39,7 @@ export class Judge {
   private waiting: Site[] = [];
   private groups: Promise<void>[] = [];
   private compared = 0;
+  private enough = new AbortController();
   private claims = new Map<Site, Proof[]>();
 
   constructor(
@@ -54,6 +57,12 @@ export class Judge {
     );
     const isFull = this.waiting.length >= PAGES_AT_ONCE || letters > this.room;
     if (isFull) this.startGroup();
+  }
+
+  private get stopSignal(): AbortSignal {
+    const { signal } = this.run;
+    const enough = this.enough.signal;
+    return signal ? AbortSignal.any([signal, enough]) : enough;
   }
 
   private get room(): number {
@@ -88,7 +97,13 @@ export class Judge {
     );
     for (const site of opened) this.take(site);
     while (this.waiting.length > 0) this.startGroup();
+    const left = COMPARE_UNTIL - (Date.now() - run.startedAt);
+    const alarm = setTimeout(
+      () => this.enough.abort(),
+      Math.max(SHORTEST_COMPARE, left),
+    );
     await Promise.all(this.groups);
+    clearTimeout(alarm);
     if (opened.length > 0 && this.compared === 0) {
       throw new Error("No site could be compared");
     }
@@ -129,7 +144,7 @@ export class Judge {
   private async compareGroup(
     group: Site[],
     onlyNewPages = false,
-    signal = this.run.signal,
+    signal = this.stopSignal,
   ) {
     const { run } = this;
     const { pages } = await run.model.ask({

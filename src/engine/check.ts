@@ -20,6 +20,7 @@ export type {
 } from "./types";
 
 const SEARCH_TIME = 105_000;
+const SEARCH_UNTIL = 145_000;
 const LAST_PAGES_TIME = 30_000;
 
 type Answer = Pick<CheckResult, "verdict" | "gap" | "complaints">;
@@ -49,7 +50,9 @@ async function findRivals(
     scout.searchEverywhere(plan),
     digger.searchLaunches(plan.short, plan.posts),
   ]);
-  await within(SEARCH_TIME, searching).catch(() => undefined);
+  const left = SEARCH_UNTIL - (Date.now() - run.startedAt);
+  const time = Math.max(25_000, Math.min(SEARCH_TIME, left));
+  await within(time, searching).catch(() => undefined);
   opener.stopTaking();
   await within(LAST_PAGES_TIME, opener.waitForAll()).catch(() => undefined);
   await opener.giveUpOnSlow();

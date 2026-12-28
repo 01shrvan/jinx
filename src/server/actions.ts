@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
@@ -17,6 +18,7 @@ import {
   recordUse,
 } from "./limits";
 import { removeIdeas } from "./remove-ideas";
+import { runNextCheck } from "./run-next-check";
 import { ensureVisitor, getViewer, ownedBy } from "./viewer";
 
 export type FormResult = {
@@ -78,6 +80,7 @@ export async function startCheck(
   if (!("checkId" in result)) {
     return { ...result, typed: typedIn(form) };
   }
+  after(runNextCheck);
   revalidatePath("/ideas", "layout");
   return { path: `/check/${result.checkId}` };
 }
@@ -107,6 +110,7 @@ export async function checkAgain(ideaId: string): Promise<FormResult> {
   });
 
   if (!("checkId" in result)) return result;
+  after(runNextCheck);
   revalidatePath("/ideas", "layout");
   return { path: `/check/${result.checkId}` };
 }
