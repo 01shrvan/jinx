@@ -19,3 +19,13 @@ test("anything that leaves the site goes home", () => {
     assert.equal(safeNextPath(value), HOME);
   }
 });
+
+for (const path of [
+  "/.//evil.example",
+  "/new/../..//evil.example",
+  "/new//x",
+]) {
+  test(`${path} is not followed`, () => {
+    assert.equal(safeNextPath(path), HOME);
+  });
+}

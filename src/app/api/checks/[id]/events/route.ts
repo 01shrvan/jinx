@@ -5,6 +5,7 @@ import {
   readEvents,
   toStoredEvent,
 } from "@/server/checks";
+import { takeStream } from "@/server/streams";
 import { getViewer } from "@/server/viewer";
 
 export const dynamic = "force-dynamic";
@@ -21,9 +22,8 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const id = z.uuid().safeParse((await params).id);
-  const own = id.success
-    ? await findOwnCheck(id.data, await getViewer())
-    : null;
+  const viewer = await getViewer();
+  const own = id.success ? await findOwnCheck(id.data, viewer) : null;
   if (!own) return new Response("Not found", { status: 404 });
 
   const checkId = own.check.id;
@@ -36,24 +36,36 @@ export async function GET(
     if (missed.length === 0) return new Response(null, { status: 204 });
   }
 
+  const release = takeStream(viewer.user?.id ?? viewer.visitor ?? "");
+  if (!release) {
+    return new Response("Too many open pages", {
+      status: 429,
+      headers: { "retry-after": "10" },
+    });
+  }
+
   const endsAt = Date.now() + STREAM_TIME;
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
-      controller.enqueue(encoder.encode("retry: 500\n\n"));
-      while (!request.signal.aborted && Date.now() < endsAt) {
-        const isOver = await isCheckOver(checkId);
-        for (const row of await readEvents(checkId, lastSeq)) {
-          lastSeq = row.seq;
-          const data = JSON.stringify(toStoredEvent(row));
-          controller.enqueue(
-            encoder.encode(`id: ${row.seq}\ndata: ${data}\n\n`),
-          );
+      try {
+        controller.enqueue(encoder.encode("retry: 500\n\n"));
+        while (!request.signal.aborted && Date.now() < endsAt) {
+          const isOver = await isCheckOver(checkId);
+          for (const row of await readEvents(checkId, lastSeq)) {
+            lastSeq = row.seq;
+            const data = JSON.stringify(toStoredEvent(row));
+            controller.enqueue(
+              encoder.encode(`id: ${row.seq}\ndata: ${data}\n\n`),
+            );
+          }
+          if (isOver) break;
+          await pause(POLL_EVERY);
         }
-        if (isOver) break;
-        await pause(POLL_EVERY);
+        if (!request.signal.aborted) controller.close();
+      } finally {
+        release();
       }
-      if (!request.signal.aborted) controller.close();
     },
   });
 
