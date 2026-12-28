@@ -6,9 +6,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 
-const LIVE_ADDRESS = "https://jinx.shrvan.xyz";
-const isLive = process.argv[2] === "live";
-const PORT = isLive ? "3401" : process.env.PORT || "3400";
+const PORT = process.env.PORT || "3400";
 const DB_PORT = 54329;
 
 function isPortBusy(port) {
@@ -47,8 +45,6 @@ for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
   if (name && !(name in process.env)) process.env[name] = rest.join("=");
 }
 
-if (isLive) process.env.BETTER_AUTH_URL = LIVE_ADDRESS;
-
 const wantsLocalDatabase = process.env.DATABASE_URL?.includes(`:${DB_PORT}/`);
 const usesLocalDatabase = wantsLocalDatabase && !(await isPortBusy(DB_PORT));
 const postgres = new EmbeddedPostgres({
@@ -77,34 +73,16 @@ const TSX = "node_modules/tsx/dist/cli.mjs";
 const finish = (child) =>
   new Promise((resolve) => child.on("exit", (code) => resolve(code === 0)));
 
-const isReady =
-  (await finish(node([TSX, "src/db/migrate.ts"]))) &&
-  (!isLive || (await finish(node([NEXT, "build"]))));
+const isReady = await finish(node([TSX, "src/db/migrate.ts"]));
 if (!isReady) {
   if (usesLocalDatabase) await postgres.stop();
   process.exit(1);
 }
 
-function startLive() {
-  const cloudflared = join(appData, "jinx", "cloudflared.exe");
-  const target = `http://127.0.0.1:${PORT}`;
-  return [
-    node([NEXT, "start", "-p", PORT, "-H", "127.0.0.1"]),
-    node([TSX, "src/worker/index.ts"]),
-    spawn(cloudflared, ["tunnel", "run", "--url", target, "jinx"], {
-      stdio: "inherit",
-    }),
-  ];
-}
-
-function startDev() {
-  return [
-    node([NEXT, "dev", "-p", PORT]),
-    node([TSX, "watch", "src/worker/index.ts"]),
-  ];
-}
-
-const children = isLive ? startLive() : startDev();
+const children = [
+  node([NEXT, "dev", "-p", PORT]),
+  node([TSX, "watch", "src/worker/index.ts"]),
+];
 
 let stopping = false;
 async function stop() {
