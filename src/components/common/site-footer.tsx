@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/ideas", label: "My ideas" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
   { href: "/removal", label: "Remove my site" },
 ];
 
