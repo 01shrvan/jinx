@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { AiService } from "../lib/ai-services";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -23,6 +24,21 @@ export const user = pgTable("user", {
   image: text("image"),
   createdAt: time("created_at").notNull().defaultNow(),
   updatedAt: time("updated_at").notNull().defaultNow(),
+});
+
+export const aiKeys = pgTable("ai_keys", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  service: text("service").$type<AiService>().notNull(),
+  sealed: text("sealed").notNull(),
+  ending: text("ending").notNull(),
+  createdAt: time("created_at").notNull().defaultNow(),
+});
+
+export const testers = pgTable("testers", {
+  email: text("email").primaryKey(),
+  createdAt: time("created_at").notNull().defaultNow(),
 });
 
 export const session = pgTable(
