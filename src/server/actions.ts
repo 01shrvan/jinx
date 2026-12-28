@@ -111,17 +111,6 @@ export async function checkAgain(ideaId: string): Promise<FormResult> {
   return { path: `/check/${result.checkId}` };
 }
 
-export async function setSaved(ideaId: string, saved: boolean) {
-  const viewer = await getViewer();
-  if (!viewer.user) return { error: "Sign in to save ideas." };
-  await db
-    .update(ideas)
-    .set({ saved, userId: viewer.user.id })
-    .where(and(eq(ideas.id, idSchema.parse(ideaId)), ownedBy(viewer)));
-  revalidatePath("/ideas", "layout");
-  return {};
-}
-
 export async function setWatching(ideaId: string, watching: boolean) {
   const viewer = await getViewer();
   if (!viewer.user) return { error: "Sign in to get alerts." };

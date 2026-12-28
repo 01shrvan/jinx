@@ -22,7 +22,7 @@ export type Site = {
   pages: { url: string; text: string }[];
 };
 
-export type StepEvent = {
+type StepEvent = {
   type: "step";
   agent: AgentName;
   id: string;

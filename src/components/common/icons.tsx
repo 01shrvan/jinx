@@ -81,18 +81,6 @@ export function PawIcon(props: IconProps) {
   );
 }
 
-export function SidebarIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="m2.200 4.300 19.700-.7.300 16.700-20.300-.3Zm7.900 2.200.1 11.300 9.500.1-.2-11.700Z" />
-    </Icon>
-  );
-}
-
-export function PanelIcon(props: IconProps) {
-  return <SidebarIcon {...props} transform="scale(-1 1)" />;
-}
-
 export function UnfoldIcon(props: IconProps) {
   return (
     <Icon {...props}>
