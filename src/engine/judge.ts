@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkProofs, compareWithIdea, pickBest } from "./compare";
+import { takeGroup } from "./groups";
 import { CAREFUL_MODEL } from "./model";
 import type { Opener } from "./opener";
 import { comparePrompt, doubleCheckPrompt } from "./prompts";
@@ -10,6 +11,7 @@ import { limitedTo } from "./time";
 import type { Run, Site } from "./types";
 
 const PAGES_AT_ONCE = 5;
+const QUESTION_LETTERS = 3_000;
 const CLOSE_ONES = 9;
 const LOOK_AGAIN_TIME = 45_000;
 const DOUBLE_CHECK_TIME = 45_000;
@@ -44,12 +46,34 @@ export class Judge {
     if (this.run.needs.length === 0 || this.taken.has(site)) return;
     this.taken.add(site);
     this.waiting.push(site);
-    if (this.waiting.length >= PAGES_AT_ONCE) this.startGroup();
+    const letters = this.waiting.reduce(
+      (sum, waiting) => sum + this.readText(waiting).length,
+      0,
+    );
+    const isFull = this.waiting.length >= PAGES_AT_ONCE || letters > this.room;
+    if (isFull) this.startGroup();
+  }
+
+  private get room(): number {
+    return (this.run.model.longestPrompt ?? Infinity) - QUESTION_LETTERS;
+  }
+
+  private readText(site: Site, onlyNewPages = false): string {
+    const pages = site.pages.slice(onlyNewPages ? 1 : 0);
+    const text = pages.map((page) => page.text).join("\n");
+    return text.slice(0, this.room);
+  }
+
+  private nextGroup(sites: Site[], onlyNewPages = false): Site[] {
+    return takeGroup(sites, {
+      most: PAGES_AT_ONCE,
+      room: this.room,
+      size: (site) => this.readText(site, onlyNewPages).length,
+    });
   }
 
   private startGroup() {
-    const group = this.waiting.splice(0, PAGES_AT_ONCE);
-    this.groups.push(this.compareSafely(group));
+    this.groups.push(this.compareSafely(this.nextGroup(this.waiting)));
   }
 
   async compareAll() {
@@ -107,10 +131,7 @@ export class Judge {
         group.map((site) => ({
           id: site.position,
           name: site.name,
-          text: site.pages
-            .slice(onlyNewPages ? 1 : 0)
-            .map((page) => page.text)
-            .join("\n"),
+          text: this.readText(site, onlyNewPages),
         })),
       ),
       schema: comparisonSchema,
@@ -165,9 +186,7 @@ export class Judge {
     const signal = limitedTo(LOOK_AGAIN_TIME, run.signal);
     const ready = unsure.filter((_, index) => hasMore[index]);
     const groups: Site[][] = [];
-    for (let i = 0; i < ready.length; i += PAGES_AT_ONCE) {
-      groups.push(ready.slice(i, i + PAGES_AT_ONCE));
-    }
+    while (ready.length > 0) groups.push(this.nextGroup(ready, true));
     await Promise.allSettled(
       groups.map((group) => this.compareGroup(group, true, signal)),
     );
