@@ -30,6 +30,14 @@ const config: NextConfig = {
   turbopack: { root: import.meta.dirname },
   serverExternalPackages: ["postgres", "playwright-core"],
   experimental: { serverActions: { bodySizeLimit: "20kb" } },
+  redirects: async () => [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: ".*\\.vercel\\.app" }],
+      destination: "https://jinx.shrvan.xyz/:path*",
+      permanent: false,
+    },
+  ],
   headers: async () => [
     { source: "/(.*)", headers },
     {
