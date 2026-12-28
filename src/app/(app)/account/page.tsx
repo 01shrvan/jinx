@@ -7,16 +7,21 @@ import { LeaveDialog } from "@/components/account/leave-dialog";
 import { NameForm } from "@/components/account/name-form";
 import { PasswordDialog } from "@/components/account/password-dialog";
 import { YourCat } from "@/components/account/your-cat";
+import { YourKey } from "@/components/account/your-key";
 import { PageTop } from "@/components/app/page-top";
 import { catSeed } from "@/lib/cat-seed";
 import { loadAccount } from "@/server/account-details";
 
-export const metadata: Metadata = { title: "My account" };
+export const metadata: Metadata = {
+  title: "My account",
+  robots: { index: false },
+};
 
 export default async function AccountPage() {
   const account = await loadAccount();
   if (!account) redirect("/sign-in?next=/account");
-  const { user, joined, allowance, hasPassword, logins, devices } = account;
+  const { user, joined, allowance, savedKey, hasPassword, logins, devices } =
+    account;
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -30,8 +35,14 @@ export default async function AccountPage() {
             <NameForm key={user.name} name={user.name} />
           </AccountRow>
           <AccountRow
-            title="Free checks"
-            text="A check comes back 24 hours after you use it. Checks that break don't count. People on the same internet connection share these."
+            title="Your AI key"
+            text="Your checks run on this key. Gemini, Groq, Claude and OpenAI keys work."
+          >
+            <YourKey saved={savedKey} />
+          </AccountRow>
+          <AccountRow
+            title={savedKey ? "Checks" : "Free checks"}
+            text={`A check comes back 24 hours after you use it. Checks that break don't count.${savedKey ? "" : " People on the same internet connection share these."}`}
           >
             <CheckPaws allowance={allowance} />
           </AccountRow>

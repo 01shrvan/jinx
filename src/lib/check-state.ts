@@ -22,9 +22,11 @@ export type CheckState = {
   gap: string | null;
   seconds: number | null;
   failed: boolean;
+  problem?: string;
 };
 
-export type StoredEvent = CheckEvent | { type: "restart" } | { type: "failed" };
+export type StoredEvent =
+  CheckEvent | { type: "restart" } | { type: "failed"; problem?: string };
 
 export const emptyCheck: CheckState = {
   job: null,
@@ -53,7 +55,7 @@ export function applyEvent(state: CheckState, event: StoredEvent): CheckState {
     case "restart":
       return emptyCheck;
     case "failed":
-      return { ...state, failed: true };
+      return { ...state, failed: true, problem: event.problem };
     case "plan":
       return { ...state, job: event.job, needs: event.needs };
     case "step": {

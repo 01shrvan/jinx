@@ -1,6 +1,14 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../db";
-import { checks, events, ideas, sites } from "../db/schema";
+import {
+  aiKeys,
+  checks,
+  events,
+  ideas,
+  sites,
+  testers,
+  user,
+} from "../db/schema";
 
 const MAX_ATTEMPTS = 3;
 
@@ -81,8 +89,12 @@ export async function extendLease(
   return rows.length > 0;
 }
 
-export async function giveBack(check: ClaimedCheck, error: string) {
-  const isLastTry = check.attempts >= MAX_ATTEMPTS;
+export async function giveBack(
+  check: ClaimedCheck,
+  error: string,
+  problem?: string,
+) {
+  const isLastTry = Boolean(problem) || check.attempts >= MAX_ATTEMPTS;
   await db
     .update(checks)
     .set({
@@ -93,9 +105,11 @@ export async function giveBack(check: ClaimedCheck, error: string) {
     })
     .where(eq(checks.id, check.id));
   if (isLastTry) {
-    await db
-      .insert(events)
-      .values({ checkId: check.id, type: "failed", data: {} });
+    await db.insert(events).values({
+      checkId: check.id,
+      type: "failed",
+      data: problem ? { problem } : {},
+    });
   }
 }
 
@@ -112,12 +126,21 @@ export async function failAbandoned() {
   }
 }
 
+const canRun = sql`exists (
+  select 1 from ${aiKeys}
+  join ${user} on ${user.id} = ${aiKeys.userId} and ${user.emailVerified}
+  join ${testers} on ${testers.email} in (lower(${user.email}), 'everyone')
+  where ${aiKeys.userId} = ${ideas.userId}
+)`;
+
 export async function queueWatchedIdeas() {
   await db.transaction(async (tx) => {
     const due = await tx
       .select({ id: ideas.id })
       .from(ideas)
-      .where(sql`${ideas.watching} and ${ideas.nextCheckAt} <= now()`)
+      .where(
+        sql`${ideas.watching} and ${ideas.nextCheckAt} <= now() and ${canRun}`,
+      )
       .limit(20)
       .for("update", { skipLocked: true });
     for (const { id } of due) {

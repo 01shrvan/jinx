@@ -7,9 +7,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
 import { alerts, checks, ideas, removals } from "@/db/schema";
-import { canStartChecks, describeClosed } from "@/lib/open-to";
+import { newCheckPath } from "@/lib/next-path";
 import { findOwnCheck } from "./checks";
-import { findLimit, hasAskedTooOften, hashAddress, recordUse } from "./limits";
+import {
+  findLimit,
+  getAllowance,
+  hasAskedTooOften,
+  hashAddress,
+  recordUse,
+} from "./limits";
 import { removeIdeas } from "./remove-ideas";
 import { ensureVisitor, getViewer, ownedBy } from "./viewer";
 
@@ -46,13 +52,12 @@ export async function startCheck(
 
   const visitor = await ensureVisitor();
   const { user } = await getViewer();
-  if (!canStartChecks(user?.email)) {
-    return { error: describeClosed(user?.email), typed: typedIn(form) };
-  }
+  const { closed } = await getAllowance({ user, visitor });
+  if (closed) return { path: newCheckPath(parsed.data) };
   const addressHash = await hashAddress();
 
   const result = await db.transaction(async (tx) => {
-    const limit = await findLimit(tx, { user, visitor }, addressHash);
+    const limit = await findLimit(tx, { user, visitor });
     if (limit) return { error: limit };
 
     const [idea] = await tx
@@ -79,8 +84,6 @@ export async function startCheck(
 
 export async function checkAgain(ideaId: string): Promise<FormResult> {
   const viewer = await getViewer();
-  const email = viewer.user?.email;
-  if (!canStartChecks(email)) return { error: describeClosed(email) };
   const addressHash = await hashAddress();
   const id = idSchema.parse(ideaId);
 
@@ -91,7 +94,7 @@ export async function checkAgain(ideaId: string): Promise<FormResult> {
       .where(and(eq(ideas.id, id), ownedBy(viewer)));
     if (!idea) return { error: "We couldn't find that idea." };
 
-    const limit = await findLimit(tx, viewer, addressHash);
+    const limit = await findLimit(tx, viewer);
     if (limit) return { error: limit };
 
     const [check] = await tx
@@ -122,6 +125,8 @@ export async function setSaved(ideaId: string, saved: boolean) {
 export async function setWatching(ideaId: string, watching: boolean) {
   const viewer = await getViewer();
   if (!viewer.user) return { error: "Sign in to get alerts." };
+  const { closed, note } = await getAllowance(viewer);
+  if (watching && closed) return { error: note };
   await db
     .update(ideas)
     .set({

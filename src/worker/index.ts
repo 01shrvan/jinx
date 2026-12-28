@@ -4,10 +4,11 @@ import { eq } from "drizzle-orm";
 import { client, db } from "../db";
 import { removals } from "../db/schema";
 import { checkIdea } from "../engine/check";
-import { createModel } from "../engine/model";
+import { KeyProblem, reportProblems } from "../engine/model/key-problem";
 import { within } from "../engine/time";
 import { saveScreenshot } from "../lib/screenshots";
 import { emailNewRivals, emailWaitingAlerts, findNewRivals } from "./alerts";
+import { pickModel } from "./pick-model";
 import {
   claimCheck,
   extendLease,
@@ -19,9 +20,9 @@ import {
 import { saveEvent } from "./save";
 
 const worker = `${hostname()}-${randomUUID().slice(0, 8)}`;
-const model = createModel();
 const TIME_LIMIT = 5 * 60_000;
 const MAIL_RETRY = 60 * 60_000;
+const AT_ONCE = Number(process.env.CHECKS_AT_ONCE || 2);
 let stopping = false;
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -37,6 +38,7 @@ async function tellOwner({ id, ideaId }: ClaimedCheck) {
 
 async function runCheck(check: ClaimedCheck) {
   const abort = new AbortController();
+  const found: { problem?: KeyProblem } = {};
   const timeLimit = setTimeout(() => abort.abort(), TIME_LIMIT);
   const heartbeat = setInterval(async () => {
     const stillOurs = await extendLease(check.id, worker).catch(() => true);
@@ -49,6 +51,10 @@ async function runCheck(check: ClaimedCheck) {
       .from(removals)
       .where(eq(removals.state, "hidden"));
 
+    const model = reportProblems(await pickModel(check.ideaId), (problem) => {
+      found.problem ??= problem;
+      abort.abort();
+    });
     const checking = checkIdea(check.idea, {
       model,
       signal: abort.signal,
@@ -59,20 +65,24 @@ async function runCheck(check: ClaimedCheck) {
       },
     });
     const result = await within(TIME_LIMIT + 10_000, checking);
+    if (found.problem) throw found.problem;
     console.log(`${check.id} done in ${result.seconds}s`);
 
     if (check.reason === "watch") await tellOwner(check).catch(logProblem);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const problem =
+      found.problem ?? (error instanceof KeyProblem ? error : undefined);
+    const reason = problem ?? error;
+    const message = reason instanceof Error ? reason.message : String(reason);
     console.error(`${check.id} failed: ${message}`);
-    await giveBack(check, message.slice(0, 300));
+    await giveBack(check, message.slice(0, 300), problem?.message);
   } finally {
     clearTimeout(timeLimit);
     clearInterval(heartbeat);
   }
 }
 
-async function work() {
+async function lookAfterQueue() {
   let lastSweep = 0;
   let lastMailRetry = Date.now();
   while (!stopping) {
@@ -85,6 +95,12 @@ async function work() {
       lastMailRetry = Date.now();
       await emailWaitingAlerts().catch(logProblem);
     }
+    await pause(700);
+  }
+}
+
+async function work() {
+  while (!stopping) {
     const check = await claimCheck(worker);
     if (check) await runCheck(check);
     else await pause(700);
@@ -98,12 +114,19 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 }
 
 console.log(`worker ${worker} is ready`);
-while (!stopping) {
-  try {
-    await work();
-  } catch (error) {
-    console.error(error);
-    await pause(3_000);
+async function keepGoing(job: () => Promise<void>) {
+  while (!stopping) {
+    try {
+      await job();
+    } catch (error) {
+      console.error(error);
+      await pause(3_000);
+    }
   }
 }
+
+await Promise.all([
+  keepGoing(lookAfterQueue),
+  ...Array.from({ length: AT_ONCE }, () => keepGoing(work)),
+]);
 await client.end();

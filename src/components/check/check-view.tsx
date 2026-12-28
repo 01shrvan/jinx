@@ -29,7 +29,9 @@ function listCards(sites: CheckSite[]): CheckSite[] {
 }
 
 function describeProgress(state: CheckState, same: number, part: number) {
-  if (state.failed) return "Something broke while checking. Try it again.";
+  if (state.failed) {
+    return state.problem ?? "Something broke while checking. Try it again.";
+  }
   if (state.verdict) {
     const time = `Checked in ${state.seconds} seconds.`;
     if (state.needs.length === 0) return time;

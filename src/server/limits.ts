@@ -19,10 +19,13 @@ import { db } from "@/db";
 import { checks, removals, uses } from "@/db/schema";
 import {
   type Allowance,
+  type Closed,
   closedAllowance,
   workOutAllowance,
 } from "@/lib/allowance";
-import { canStartChecks, describeClosed } from "@/lib/open-to";
+import { AI_SERVICES } from "@/lib/ai-services";
+import { findSavedKey } from "./ai-keys";
+import { isLetIn } from "./testers";
 import type { Viewer } from "./viewer";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -30,7 +33,8 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const isRecent = gt(uses.createdAt, sql`now() - interval '24 hours'`);
 const isForgotten = lt(uses.createdAt, sql`now() - interval '2 days'`);
 
-const PER_PERSON = Number(process.env.FREE_CHECKS_PER_DAY || 3);
+const PER_KEY = Number(process.env.OWN_KEY_CHECKS_PER_DAY || 15);
+const AT_ONCE = 2;
 const REMOVALS_PER_DAY = 5;
 const IN_TOTAL = Number(process.env.TOTAL_CHECKS_PER_DAY || 100);
 
@@ -44,16 +48,27 @@ export async function hashAddress(): Promise<string | null> {
   return createHmac("sha256", secret).update(address).digest("hex");
 }
 
-async function listUses(
-  reader: Pick<Transaction, "select">,
-  { user, visitor }: Viewer,
-  addressHash: string | null,
-): Promise<Date[]> {
-  const samePerson = or(
+type Access =
+  { closed: Closed; owner?: undefined } | { closed?: undefined; owner: string };
+
+async function findAccess({ user }: Viewer): Promise<Access> {
+  if (!user) return { closed: "join" };
+  if (!(await isLetIn(user.email))) return { closed: "wait" };
+  const saved = await findSavedKey(user.id);
+  return saved ? { owner: AI_SERVICES[saved.service].name } : { closed: "key" };
+}
+
+function isSamePerson({ user, visitor }: Viewer) {
+  return or(
     user ? eq(uses.userId, user.id) : undefined,
     visitor ? eq(uses.visitor, visitor) : undefined,
-    addressHash ? eq(uses.addressHash, addressHash) : undefined,
   );
+}
+
+async function listUses(
+  reader: Pick<Transaction, "select">,
+  samePerson: ReturnType<typeof isSamePerson>,
+): Promise<Date[]> {
   if (!samePerson) return [];
   const rows = await reader
     .select({ createdAt: uses.createdAt })
@@ -76,17 +91,18 @@ async function listUses(
 }
 
 export async function getAllowance(viewer: Viewer): Promise<Allowance> {
-  const email = viewer.user?.email;
-  if (!canStartChecks(email)) return closedAllowance(describeClosed(email));
-  const used = await listUses(db, viewer, await hashAddress());
-  return workOutAllowance(used, PER_PERSON);
+  const { closed, owner } = await findAccess(viewer);
+  if (closed) return closedAllowance(closed);
+  const used = await listUses(db, isSamePerson(viewer));
+  return workOutAllowance(used, PER_KEY, new Date(), owner);
 }
 
 export async function findLimit(
   tx: Transaction,
   viewer: Viewer,
-  addressHash: string | null,
 ): Promise<string | null> {
+  const { closed, owner } = await findAccess(viewer);
+  if (closed) return closedAllowance(closed).note;
   await tx.execute(sql`select pg_advisory_xact_lock(4417)`);
   await tx.delete(uses).where(isForgotten);
 
@@ -95,11 +111,27 @@ export async function findLimit(
     .from(uses)
     .where(isRecent);
   if ((total?.value ?? 0) >= IN_TOTAL) {
-    return "Jinx is out of free checks for now. Please come back in a few hours.";
+    return "Jinx is full for today. Please come back in a few hours.";
   }
 
-  const used = await listUses(tx, viewer, addressHash);
-  const { left, note } = workOutAllowance(used, PER_PERSON);
+  const samePerson = isSamePerson(viewer);
+  const [mine] = await tx
+    .select({
+      tried: count(),
+      running: sql<number>`count(*) filter (where ${checks.status} in ('queued', 'running'))::int`,
+    })
+    .from(uses)
+    .leftJoin(checks, eq(checks.id, uses.checkId))
+    .where(and(isRecent, samePerson));
+  if ((mine?.running ?? 0) >= AT_ONCE) {
+    return "Two of your checks are still running. Wait for one to finish.";
+  }
+  if ((mine?.tried ?? 0) >= PER_KEY * 2) {
+    return "Too many checks broke today. Please come back tomorrow.";
+  }
+
+  const used = await listUses(tx, samePerson);
+  const { left, note } = workOutAllowance(used, PER_KEY, new Date(), owner);
   return left > 0 ? null : note;
 }
 

@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { KeyDialog } from "@/components/account/key-dialog";
 import { appButton } from "@/components/common/app-button";
-import { ArrowIcon, YarnIcon } from "@/components/common/icons";
+import { ArrowIcon, KeyIcon, YarnIcon } from "@/components/common/icons";
 import { Link } from "@/components/common/link";
+import { AI_SERVICES, type AiService } from "@/lib/ai-services";
 import type { Allowance } from "@/lib/allowance";
+import { newCheckPath } from "@/lib/next-path";
+import { useOpen } from "@/lib/use-open";
 import { useStartCheck } from "@/lib/use-start-check";
 import { cn } from "@/lib/utils";
 
@@ -18,14 +22,24 @@ export function Composer({
   typed,
   allowance,
   signedIn,
+  keyService,
 }: {
   typed: string;
   allowance: Allowance;
   signedIn: boolean;
+  keyService?: AiService;
 }) {
   const { result, submit, isPending } = useStartCheck();
   const [idea, setIdea] = useState(typed);
-  const isUsedUp = allowance.left === 0;
+  const [, setIsKeyOpen] = useOpen("key");
+  const { closed, left, note } = allowance;
+  const isUsedUp = left === 0 && !closed;
+
+  function askForKey(event: React.FormEvent) {
+    if (!closed) return;
+    event.preventDefault();
+    void setIsKeyOpen(true);
+  }
 
   function sendOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     const isSend = event.key === "Enter" && !event.shiftKey;
@@ -38,6 +52,7 @@ export function Composer({
     <div className="flex w-full flex-col items-center">
       <form
         action={submit}
+        onSubmit={askForKey}
         className="w-full max-w-170 rounded-lg border border-line bg-box shadow-xl transition-colors duration-300 focus-within:border-whisper"
       >
         <textarea
@@ -66,20 +81,35 @@ export function Composer({
                   href="/account"
                   className="underline-offset-4 hover:underline"
                 >
-                  {allowance.note}
+                  {note}
                 </Link>
               ) : (
-                allowance.note
+                note
               ))}
           </p>
-          <button
-            type="submit"
-            disabled={isPending || isUsedUp || idea.trim() === ""}
-            aria-label="Check it"
-            className={appButton({ tone: "spark", size: "square" })}
-          >
-            {isPending ? <YarnIcon /> : <ArrowIcon className="-rotate-90" />}
-          </button>
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              onClick={() => void setIsKeyOpen(true)}
+              aria-label={
+                keyService
+                  ? `Change your ${AI_SERVICES[keyService].name} key`
+                  : "Add your own AI key"
+              }
+              className={appButton({ className: "px-3 text-[13px]" })}
+            >
+              <KeyIcon />
+              {keyService ? AI_SERVICES[keyService].name : "Add key"}
+            </button>
+            <button
+              type="submit"
+              disabled={isPending || isUsedUp || idea.trim() === ""}
+              aria-label="Check it"
+              className={appButton({ tone: "spark", size: "square" })}
+            >
+              {isPending ? <YarnIcon /> : <ArrowIcon className="-rotate-90" />}
+            </button>
+          </div>
         </div>
       </form>
       <ul className="mt-5 flex flex-wrap justify-center gap-2">
@@ -95,6 +125,11 @@ export function Composer({
           </li>
         ))}
       </ul>
+      <KeyDialog
+        current={keyService}
+        signedIn={signedIn}
+        signInPath={`/sign-in?${new URLSearchParams({ new: "true", next: newCheckPath(idea) })}`}
+      />
     </div>
   );
 }

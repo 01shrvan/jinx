@@ -31,9 +31,12 @@ export default function PrivacyPage() {
           }
           right={
             <PlainAnswer title="Where your idea goes">
-              To run a check, your idea is sent to an AI model. Short searches
-              based on it go to a web search, Hacker News, GitHub and the App
-              Store. The sites we open are not told what your idea is.
+              To run a check, your idea is sent to an AI model. If you added
+              your own key, that is the company the key belongs to, under its
+              own terms. On Gemini&apos;s free plan, Google may use it to
+              improve its products. Short searches based on it go to a web
+              search, Hacker News, GitHub and the App Store. The sites we open
+              are not told what your idea is.
             </PlainAnswer>
           }
         />
@@ -44,9 +47,11 @@ export default function PrivacyPage() {
             <PlainAnswer title="What we keep">
               Your idea, the sites found, the quotes and the pictures of their
               pages. If you make an account, your email and a scrambled form of
-              your password. We also keep a scrambled form of your internet
-              address, only to count free checks. The count is wiped after two
-              days.
+              your password. If you add an AI key, it is stored locked, used
+              only for your checks, and deleted when you remove it. Emails go
+              out through Brevo, so it handles your email address. We also keep
+              a scrambled form of your internet address, only to count free
+              checks. The count is wiped after two days.
             </PlainAnswer>
           }
           right={

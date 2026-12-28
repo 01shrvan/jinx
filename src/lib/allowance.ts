@@ -3,6 +3,15 @@ export type Allowance = {
   perDay: number;
   nextBack: string | null;
   note: string;
+  closed?: Closed;
+};
+
+export type Closed = "join" | "wait" | "key";
+
+const CLOSED_NOTES: Record<Closed, string> = {
+  join: "Open to a few testers for now. Make an account to ask for a spot.",
+  wait: "You're not in yet. Jinx is open to a few testers for now.",
+  key: "Add your own AI key to run checks.",
 };
 
 const MINUTE = 60_000;
@@ -16,14 +25,16 @@ function describeWait(milliseconds: number): string {
   return hours === 1 ? "in about an hour" : `in about ${hours} hours`;
 }
 
-export function closedAllowance(note: string): Allowance {
-  return { left: 0, perDay: 0, nextBack: null, note };
+export function closedAllowance(closed: Closed): Allowance {
+  const note = CLOSED_NOTES[closed];
+  return { left: 0, perDay: 0, nextBack: null, note, closed };
 }
 
 export function workOutAllowance(
   used: Date[],
   perDay: number,
   now = new Date(),
+  owner?: string,
 ): Allowance {
   const left = Math.max(0, perDay - used.length);
   const sorted = [...used].sort((a, b) => a.getTime() - b.getTime());
@@ -31,9 +42,10 @@ export function workOutAllowance(
   const nextBack = nextToExpire
     ? describeWait(nextToExpire.getTime() + DAY - now.getTime())
     : null;
+  const kind = owner ? "checks" : "free checks";
   const note =
     left > 0
-      ? `${left} of ${perDay} free checks left`
-      : `You've used your ${perDay} free checks. The next one is ready ${nextBack}.`;
+      ? `${left} of ${perDay} ${kind} left${owner ? ` on your ${owner} key` : ""}`
+      : `You've used your ${perDay} ${kind}. The next one is ready ${nextBack}.`;
   return { left, perDay, nextBack, note };
 }
