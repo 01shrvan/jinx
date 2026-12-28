@@ -1,5 +1,6 @@
 import { appButton } from "@/components/common/app-button";
 import { OutsideIcon } from "@/components/common/icons";
+import { Link } from "@/components/common/link";
 import { SubmitButton } from "@/components/common/work-button";
 import type { NewRival } from "@/lib/idea-item";
 import { markAlertsSeen } from "@/server/actions";
@@ -25,7 +26,15 @@ export function NewRivals({ rivals }: { rivals: NewRival[] }) {
             {rival.quote && (
               <q className="mt-2 block leading-snug">{rival.quote}</q>
             )}
-            <p className="mt-3 text-sm text-whisper">For {rival.idea}</p>
+            <p className="mt-3 text-sm text-whisper">
+              For{" "}
+              <Link
+                href={`/check/${rival.checkId}`}
+                className="relative z-10 underline underline-offset-4 transition-colors hover:text-words"
+              >
+                {rival.idea}
+              </Link>
+            </p>
           </li>
         ))}
       </ul>

@@ -42,6 +42,7 @@ export const loadIdeas = cache(async () => {
     url: alert.url,
     quote: alert.quote,
     idea,
+    checkId: alert.checkId,
   }));
   return { user: viewer.user, ideas, rivals };
 });

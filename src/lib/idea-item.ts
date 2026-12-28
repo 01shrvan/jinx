@@ -28,6 +28,7 @@ export type NewRival = {
   url: string;
   quote: string | null;
   idea: string;
+  checkId: string;
 };
 
 export function describeIdea(idea: IdeaItem): string {
