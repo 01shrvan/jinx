@@ -8,7 +8,11 @@ import type { AgentName } from "@/engine/check";
 import { AGENTS } from "@/lib/agents";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "How it works" };
+export const metadata: Metadata = {
+  title: "How it works",
+  description:
+    "Five cats search the web, dig up old launches, open every site and quote the line that proves your idea already exists.",
+};
 
 const WORK: Record<AgentName, { title: string; text: string }> = {
   scout: {

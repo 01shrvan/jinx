@@ -9,7 +9,11 @@ import {
   RECORDED_IMAGES,
 } from "@/components/landing/recording";
 
-export const metadata: Metadata = { title: "Remove my site" };
+export const metadata: Metadata = {
+  title: "Remove my site",
+  description:
+    "Is your site in a shared Jinx check? Ask us to take its picture and quotes down.",
+};
 
 export default function RemovalPage() {
   const example = KNOWN_RIVALS[0];

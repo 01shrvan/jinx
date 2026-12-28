@@ -15,8 +15,21 @@ import { PrivacySection } from "@/components/landing/privacy";
 import { RECORDED_IDEA, RECORDED_OTHERS } from "@/components/landing/recording";
 import { SectionTitle } from "@/components/common/section-title";
 import { Steps, type LandingStep } from "@/components/landing/steps";
+import { BRAND, PROMISE } from "@/lib/brand";
 import { HOME } from "@/lib/next-path";
+import { SITE_URL } from "@/lib/site-url";
 import { getViewer } from "@/server/viewer";
+
+const ABOUT = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: BRAND,
+  url: SITE_URL,
+  description: PROMISE,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+};
 
 const STEPS: LandingStep[] = [
   {
@@ -42,6 +55,10 @@ export default async function LandingPage() {
 
   return (
     <div className="bg-cream">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT) }}
+      />
       <main>
         <Hero />
         <OpenedRow />
