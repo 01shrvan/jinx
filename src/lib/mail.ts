@@ -6,7 +6,7 @@ export function canSendMail(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.ALERT_FROM);
 }
 
-function isPretending(): boolean {
+export function savesMailLocally(): boolean {
   return !canSendMail() && process.env.NODE_ENV !== "production";
 }
 
@@ -21,14 +21,14 @@ async function saveLocally({ to, subject, text }: Mail) {
 }
 
 export async function findLocalLink(to: string): Promise<string | null> {
-  if (!isPretending()) return null;
+  if (!savesMailLocally()) return null;
   const { readFile } = await import("node:fs/promises");
   const text = await readFile(localPath(to), "utf8").catch(() => "");
   return /https?:\S+/.exec(text)?.[0] ?? null;
 }
 
 export async function sendMail(mail: Mail) {
-  if (isPretending()) return saveLocally(mail);
+  if (savesMailLocally()) return saveLocally(mail);
   if (!canSendMail()) throw new Error("Email isn't set up yet");
 
   const { to, subject, text, key } = mail;

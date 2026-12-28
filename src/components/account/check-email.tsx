@@ -6,9 +6,7 @@ import { WorkButton } from "@/components/common/work-button";
 import { authClient } from "@/lib/auth-client";
 import { useOpen } from "@/lib/use-open";
 import { useSignOut } from "@/lib/use-sign-out";
-
-const BUTTON =
-  "flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-eye text-sm font-medium text-ink transition smooth hover:bg-eye/85 active:scale-[0.98] disabled:opacity-60";
+import { DOOR_BUTTON } from "./door-styles";
 
 export function CheckEmail({
   email,
@@ -72,7 +70,7 @@ export function CheckEmail({
       </p>
       {wasSent && localLink && (
         <div className="mb-3 arrive">
-          <a href={localLink} className={BUTTON}>
+          <a href={localLink} className={DOOR_BUTTON}>
             Open the link
           </a>
           <p className="mt-3 text-sm text-sheet/55">
@@ -88,7 +86,7 @@ export function CheckEmail({
         className={
           localLink
             ? "mx-auto flex h-9 items-center gap-2 text-[15px] font-medium text-sheet hover:underline"
-            : BUTTON
+            : DOOR_BUTTON
         }
       >
         Send it again

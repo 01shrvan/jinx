@@ -3,17 +3,17 @@
 import { useState } from "react";
 import { Expand } from "@/components/common/expand";
 import { YarnIcon } from "@/components/common/icons";
+import { Link } from "@/components/common/link";
 import { useVisit } from "@/components/common/page-cat";
 import { authClient } from "@/lib/auth-client";
 import { describeAuthError } from "@/lib/auth-errors";
 import { isStrongPassword } from "@/lib/password";
 import { useOpen } from "@/lib/use-open";
 import { keepVisitorIdeas } from "@/server/account";
+import { DoorAlert } from "./door-alert";
+import { DOOR_BUTTON, DOOR_INPUT, DOOR_TITLE } from "./door-styles";
 import { PasswordInput } from "./password-input";
 import { PasswordRules } from "./password-rules";
-
-const INPUT =
-  "h-11 w-full rounded-lg border border-sheet/16 bg-sheet/5 px-3.5 text-[15px] transition-colors smooth outline-none placeholder:text-sheet/30 focus:border-eye";
 
 export function SignInForm({
   nextPath,
@@ -27,6 +27,7 @@ export function SignInForm({
   const visit = useVisit();
   const [isNew, setIsNew] = useOpen("new");
   const [error, setError] = useState<string | null>(notice);
+  const [isWrong, setIsWrong] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [password, setPassword] = useState("");
 
@@ -48,6 +49,7 @@ export function SignInForm({
       : await authClient.signIn.email({ email, password });
 
     if (failure) {
+      setIsWrong(failure.code === "INVALID_EMAIL_OR_PASSWORD");
       setError(describeAuthError(failure.code, failure.status));
       setIsPending(false);
       return;
@@ -64,7 +66,7 @@ export function SignInForm({
 
   return (
     <div>
-      <h1 className="mb-8 text-center font-poster text-[28px] leading-tight font-medium">
+      <h1 className={`mb-8 ${DOOR_TITLE}`}>
         {isNew ? "Create an account" : "Sign in to Jinx"}
       </h1>
       {children}
@@ -77,7 +79,7 @@ export function SignInForm({
             required
             autoComplete="email"
             placeholder="you@example.com"
-            className={INPUT}
+            className={DOOR_INPUT}
           />
         </label>
         <div className="grid gap-2 text-sm">
@@ -89,7 +91,7 @@ export function SignInForm({
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete={isNew ? "new-password" : "current-password"}
-              className={INPUT}
+              className={DOOR_INPUT}
             />
             <Expand open={isNew}>
               <PasswordRules password={password} />
@@ -97,19 +99,14 @@ export function SignInForm({
           </div>
         </div>
         <div>
-          <Expand open={error !== null}>
-            <p
-              role="alert"
-              className="mb-5 rounded-lg border border-claw bg-claw/20 px-3.5 py-3 text-sm"
-            >
-              {error}
-            </p>
-          </Expand>
-          <button
-            type="submit"
-            disabled={isPending}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-eye text-sm font-medium text-ink transition smooth hover:bg-eye/85 active:scale-[0.98] disabled:opacity-60"
-          >
+          <DoorAlert message={error}>
+            {isWrong && !isNew && (
+              <Link href="/reset" className="ml-1 font-medium underline">
+                Set a new password
+              </Link>
+            )}
+          </DoorAlert>
+          <button type="submit" disabled={isPending} className={DOOR_BUTTON}>
             {isPending && <YarnIcon />}
             {isNew ? "Create account" : "Sign in"}
           </button>

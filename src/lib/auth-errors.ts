@@ -13,11 +13,13 @@ export function describeAuthError(
       return "You already have an account with this email. Sign in instead.";
     case "PASSWORD_TOO_SHORT":
     case "PASSWORD_TOO_WEAK":
-      return "The password still needs the parts below that aren't ticked.";
+      return "The password still needs the parts that aren't ticked.";
     case "PASSWORD_COMPROMISED":
       return "That password has turned up in a leak. Pick a different one.";
     case "PASSWORD_HAS_EMAIL":
       return "Don't put your email name in the password.";
+    case "INVALID_TOKEN":
+      return "That link has run out. Ask for a new one.";
     case "PASSWORD_NEEDED":
       return "Type your password first.";
     case "SESSION_EXPIRED":

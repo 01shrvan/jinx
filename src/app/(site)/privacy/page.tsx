@@ -78,7 +78,8 @@ export default function PrivacyPage() {
             </h2>
             <p className="mt-3 max-w-[48ch] leading-relaxed text-sheet/75">
               Delete an idea from My ideas and its checks, pictures and public
-              link go with it.
+              link go with it. Delete your account from My account and
+              everything goes at once.
             </p>
           </div>
           <Link href="/ideas" className={offsetButton()}>

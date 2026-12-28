@@ -19,6 +19,21 @@ function refuse(code: string, message: string): never {
   throw new APIError("BAD_REQUEST", { code, message });
 }
 
+async function findEmail(
+  ctx: Parameters<typeof getSessionFromCtx>[0],
+): Promise<string> {
+  const { email, token } = ctx.body ?? {};
+  if (email) return String(email);
+  if (!token) return (await getSessionFromCtx(ctx))?.user.email ?? "";
+
+  const { internalAdapter } = ctx.context;
+  const link = await internalAdapter.findVerificationValue(
+    `reset-password:${token}`,
+  );
+  const user = link && (await internalAdapter.findUserById(link.value));
+  return user?.email ?? "";
+}
+
 const refuseBadInput = createAuthMiddleware(async (ctx) => {
   const { path, body } = ctx;
 
@@ -49,9 +64,7 @@ const refuseBadInput = createAuthMiddleware(async (ctx) => {
     if (!isStrongPassword(password)) {
       refuse("PASSWORD_TOO_WEAK", "Password is too weak");
     }
-    const email =
-      body?.email ?? (await getSessionFromCtx(ctx))?.user.email ?? "";
-    if (hasEmailInside(password, String(email))) {
+    if (hasEmailInside(password, await findEmail(ctx))) {
       refuse("PASSWORD_HAS_EMAIL", "Password contains the email");
     }
   }
@@ -59,7 +72,17 @@ const refuseBadInput = createAuthMiddleware(async (ctx) => {
 
 export function emailSignIn(send: (mail: Mail) => Promise<void>) {
   return {
-    emailAndPassword: { enabled: true, minPasswordLength: 10 },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 10,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: ({ user, url }) =>
+        send({
+          to: user.email,
+          subject: `${BRAND} | set a new password`,
+          text: `Open this link to set a new password:\n\n${url}\n\nIt works for one hour. If you didn't ask for this, you can ignore it and nothing changes.`,
+        }),
+    },
     hooks: { before: refuseBadInput },
     emailVerification: {
       sendOnSignUp: true,

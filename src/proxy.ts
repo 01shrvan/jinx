@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 const PRIVATE_PATHS =
-  /^\/(account|api|check|confirm|ideas|new|s|welcome)(\/|$)/;
+  /^\/(account|api|check|confirm|ideas|new|reset|s|welcome)(\/|$)/;
 
 function writePolicy(nonce: string): string {
   const isDev = process.env.NODE_ENV === "development";
