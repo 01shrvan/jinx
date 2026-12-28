@@ -30,11 +30,18 @@ const config: NextConfig = {
   turbopack: { root: import.meta.dirname },
   serverExternalPackages: ["postgres", "playwright-core"],
   experimental: { serverActions: { bodySizeLimit: "20kb" } },
+  outputFileTracingIncludes: {
+    "/**": [
+      "./src/app/*.css",
+      "./src/fonts/**",
+      "./node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json",
+    ],
+  },
   redirects: async () => [
     {
-      source: "/:path*",
-      has: [{ type: "host", value: ".*\\.vercel\\.app" }],
-      destination: "https://jinx.shrvan.xyz/:path*",
+      source: "/:path((?!api/work).*)",
+      has: [{ type: "host", value: "jinx-sigma-blue\\.vercel\\.app" }],
+      destination: "https://jinx.shrvan.xyz/:path",
       permanent: false,
     },
   ],
