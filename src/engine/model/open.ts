@@ -15,6 +15,8 @@ import {
 import { searchWeb } from "./web-search";
 
 const ANSWER_TIME = 120_000;
+const PATIENCE = 40_000;
+const SLOW_REST = 60_000;
 const LONGEST_CLOSED = 100_000;
 const BUSY_TRIES = 5;
 const OVERLOADED_REST = 15_000;
@@ -29,6 +31,7 @@ type Settings = {
   tokensPerMinute?: number;
   owner?: string;
   takesEffort?: boolean;
+  patience?: number;
 };
 type Reply = {
   choices?: { message?: { content?: string } }[];
@@ -65,7 +68,7 @@ export function readJson(text: string): unknown {
   return JSON.parse(answer.slice(start, end + 1));
 }
 
-export function readWait(response: Response, text: string): number {
+function readWait(response: Response, text: string): number {
   const written = /retry(?:Delay"?:\s*"?|\s+in\s+)([\d.]+)s/i.exec(text)?.[1];
   const seconds = Number(response.headers.get("retry-after") ?? written ?? 5);
   return (Number.isFinite(seconds) ? seconds : 5) * 1_000;
@@ -150,31 +153,41 @@ export class OpenModel implements Model {
     for (let left = BUSY_TRIES; ; left -= 1) {
       const model = await this.reserve(choices, tokens, signal);
       const isLoose = this.withoutSchemas.has(model);
-      const response = await this.post(
-        {
-          model,
-          messages,
-          ...((takesEffort || model.includes("gpt-oss")) && {
-            reasoning_effort: effort,
-          }),
-          response_format: isLoose
-            ? { type: "json_object" }
-            : {
-                type: "json_schema",
-                json_schema: { name: "answer", schema: shape },
-              },
-        },
-        signal,
-      );
+      const body = {
+        model,
+        messages,
+        ...((takesEffort || model.includes("gpt-oss")) && {
+          reasoning_effort: effort,
+        }),
+        response_format: isLoose
+          ? { type: "json_object" }
+          : {
+              type: "json_schema",
+              json_schema: { name: "answer", schema: shape },
+            },
+      };
+      const canMoveOn = choices.length > 1 && left > 1;
+      const time = canMoveOn
+        ? (this.settings.patience ?? PATIENCE)
+        : ANSWER_TIME;
+      const answer = await this.post(body, time, signal).catch((error) => {
+        const isSlow = error instanceof Error && error.name === "TimeoutError";
+        if (!isSlow || !canMoveOn || signal?.aborted) throw error;
+        return null;
+      });
+      if (!answer) {
+        this.budgetOf(model).close(SLOW_REST);
+        continue;
+      }
+      const { response, text } = answer;
       if (response.ok) {
-        const reply = (await response.json()) as Reply;
+        const reply = JSON.parse(text) as Reply;
         const used = reply.usage?.total_tokens ?? tokens;
         this.budgetOf(model).take(used - tokens);
-        const text = reply.choices?.[0]?.message?.content ?? "";
-        return schema.parse(readJson(text));
+        const written = reply.choices?.[0]?.message?.content ?? "";
+        return schema.parse(readJson(written));
       }
 
-      const text = await response.text();
       const problem = findKeyProblem(response.status, text, owner);
       if (problem) throw problem;
       const reason = shorten(text, 160);
@@ -194,16 +207,17 @@ export class OpenModel implements Model {
     }
   }
 
-  private post(body: unknown, signal?: AbortSignal): Promise<Response> {
+  private async post(body: unknown, time: number, signal?: AbortSignal) {
     const { address, key } = this.settings;
-    return fetch(address, {
+    const response = await fetch(address, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         ...(key && { authorization: `Bearer ${key}` }),
       },
       body: JSON.stringify(body),
-      signal: limitedTo(ANSWER_TIME, signal),
+      signal: limitedTo(time, signal),
     });
+    return { response, text: await response.text() };
   }
 }

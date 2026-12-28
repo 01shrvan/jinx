@@ -83,3 +83,31 @@ test("thinking out loud is skipped", () => {
 test("without an address nothing is set up", () => {
   assert.equal(readSettings({}), null);
 });
+
+test("a model that takes too long hands over to the next one", async () => {
+  const asked: string[] = [];
+  const server = createServer(async (request, response) => {
+    let body = "";
+    for await (const part of request) body += part;
+    const { model } = JSON.parse(body) as Sent;
+    asked.push(model);
+    if (model === "slow") return;
+    response.end(
+      JSON.stringify({ choices: [{ message: { content: '{"pick":3}' } }] }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  const { port } = server.address() as AddressInfo;
+  const model = new OpenModel({
+    address: `http://127.0.0.1:${port}`,
+    models: ["slow", "quick"],
+    fastModels: ["slow", "quick"],
+    patience: 150,
+  });
+  const question = { prompt: "Pick", schema: z.object({ pick: z.number() }) };
+  assert.deepEqual(await model.ask(question), { pick: 3 });
+  assert.deepEqual(await model.ask(question), { pick: 3 });
+  assert.deepEqual(asked, ["slow", "quick", "quick"]);
+  server.closeAllConnections();
+  server.close();
+});
