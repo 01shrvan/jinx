@@ -3,11 +3,15 @@ import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/account/sign-in-form";
 import { SignInFrame } from "@/components/account/sign-in-frame";
 import { SocialButtons } from "@/components/account/social-buttons";
-import { safeNextPath } from "@/lib/next-path";
+import { CONFIRM_LINK, safeNextPath } from "@/lib/next-path";
 import { socialLogins } from "@/server/auth";
 import { getViewer } from "@/server/viewer";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to Jinx and see every idea you have checked.",
+  robots: { index: false },
+};
 
 export default async function SignInPage({
   searchParams,
@@ -21,7 +25,9 @@ export default async function SignInPage({
 
   const notice = expired
     ? "That link has run out. Sign in to get a new one."
-    : null;
+    : nextPath.startsWith(CONFIRM_LINK)
+      ? "Sign in once to finish confirming your email."
+      : null;
   return (
     <SignInFrame>
       <SignInForm nextPath={nextPath} notice={notice}>

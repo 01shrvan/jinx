@@ -30,7 +30,13 @@ const config: NextConfig = {
   turbopack: { root: import.meta.dirname },
   serverExternalPackages: ["postgres", "playwright-core"],
   experimental: { serverActions: { bodySizeLimit: "20kb" } },
-  headers: async () => [{ source: "/(.*)", headers }],
+  headers: async () => [
+    { source: "/(.*)", headers },
+    {
+      source: "/mail.jpg",
+      headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+    },
+  ],
 };
 
 export default config;

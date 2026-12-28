@@ -6,6 +6,7 @@ import {
 } from "better-auth/api";
 import { BRAND } from "@/lib/brand";
 import { isCatSeed } from "@/lib/cat-seed";
+import { CONFIRM_LINK } from "@/lib/next-path";
 import type { Mail } from "@/lib/mail";
 import { hasEmailInside, isStrongPassword } from "@/lib/password";
 
@@ -34,8 +35,30 @@ async function findEmail(
   return user?.email ?? "";
 }
 
+function readEmailInLink(token: string): string | null {
+  try {
+    const [, body = ""] = token.split(".");
+    return JSON.parse(Buffer.from(body, "base64url").toString()).email ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const refuseBadInput = createAuthMiddleware(async (ctx) => {
   const { path, body } = ctx;
+
+  if (path === "/verify-email") {
+    const { token = "", callbackURL = "/welcome" } = ctx.query ?? {};
+    const email = readEmailInLink(token);
+    const session = email && (await getSessionFromCtx(ctx));
+    if (email && !session) {
+      const link = `${CONFIRM_LINK}?${new URLSearchParams({ token, callbackURL })}`;
+      throw ctx.redirect(`/sign-in?${new URLSearchParams({ next: link })}`);
+    }
+    if (session && session.user.email !== email) {
+      throw ctx.redirect("/sign-in?expired=true");
+    }
+  }
 
   if (path === "/update-user") {
     const { name, image } = body ?? {};
@@ -80,7 +103,12 @@ export function emailSignIn(send: (mail: Mail) => Promise<void>) {
         send({
           to: user.email,
           subject: `${BRAND} | set a new password`,
-          text: `Open this link to set a new password:\n\n${url}\n\nIt works for one hour. If you didn't ask for this, you can ignore it and nothing changes.`,
+          letter: {
+            title: "Set a new password",
+            intro: "Someone asked to change the password for your account.",
+            button: { label: "Set a new password", url },
+            note: "This works for one hour. If it wasn't you, ignore this email and nothing changes.",
+          },
         }),
     },
     hooks: { before: refuseBadInput },
@@ -91,7 +119,12 @@ export function emailSignIn(send: (mail: Mail) => Promise<void>) {
         send({
           to: user.email,
           subject: `${BRAND} | confirm your email`,
-          text: `Open this link to confirm your email:\n\n${url}\n\nIt works for one hour. If this wasn't you, you can ignore this.`,
+          letter: {
+            title: "Confirm your email",
+            intro: "One tap and your account is ready.",
+            button: { label: "Confirm my email", url },
+            note: "This works for one hour. If it wasn't you, you can ignore this email.",
+          },
         }),
     },
   } satisfies Pick<

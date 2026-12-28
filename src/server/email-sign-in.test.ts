@@ -33,11 +33,6 @@ function setUp() {
   return { auth, outbox, isConfirmed };
 }
 
-function tokenIn(mail: Mail | undefined): string {
-  const link = /https:\S+/.exec(mail?.text ?? "")?.[0];
-  return link ? (new URL(link).searchParams.get("token") ?? "") : "";
-}
-
 test("a new account starts unconfirmed and gets a link", async () => {
   const { auth, outbox, isConfirmed } = setUp();
   await auth.api.signUpEmail({ body: person });
@@ -45,11 +40,49 @@ test("a new account starts unconfirmed and gets a link", async () => {
   assert.equal(await isConfirmed(), false);
 });
 
-test("opening the link confirms the account", async () => {
+async function openLink(
+  auth: ReturnType<typeof setUp>["auth"],
+  mail: Mail | undefined,
+  cookie = "",
+) {
+  const link = mail?.letter.button.url ?? "";
+  return auth.handler(new Request(link, { headers: { cookie } }));
+}
+
+async function signUp(auth: ReturnType<typeof setUp>["auth"]) {
+  const { headers } = await auth.api.signUpEmail({
+    body: person,
+    returnHeaders: true,
+  });
+  return headers.get("set-cookie")?.split(";")[0] ?? "";
+}
+
+test("opening the link where you signed up confirms the account", async () => {
   const { auth, outbox, isConfirmed } = setUp();
-  await auth.api.signUpEmail({ body: person });
-  await auth.api.verifyEmail({ query: { token: tokenIn(outbox[0]) } });
+  const cookie = await signUp(auth);
+  await openLink(auth, outbox[0], cookie);
   assert.equal(await isConfirmed(), true);
+});
+
+test("the link alone lets nobody in", async () => {
+  const { auth, outbox, isConfirmed } = setUp();
+  await signUp(auth);
+  const answer = await openLink(auth, outbox[0]);
+  assert.equal(answer.status, 302);
+  assert.match(answer.headers.get("location") ?? "", /^\/sign-in\?next=/);
+  assert.equal(await isConfirmed(), false);
+});
+
+test("the link doesn't work from another account", async () => {
+  const { auth, outbox, isConfirmed } = setUp();
+  await signUp(auth);
+  const { headers } = await auth.api.signUpEmail({
+    body: { ...person, email: "ravi@example.com" },
+    returnHeaders: true,
+  });
+  const cookie = headers.get("set-cookie")?.split(";")[0];
+  await openLink(auth, outbox[0], cookie);
+  assert.equal(await isConfirmed(), false);
 });
 
 test("a made up link confirms nothing", async () => {

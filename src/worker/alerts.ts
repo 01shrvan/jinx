@@ -5,6 +5,7 @@ import { alerts, checks, ideas, sites, user } from "../db/schema";
 import { findStart, isNewSince } from "../engine/age";
 import { BRAND } from "../lib/brand";
 import { canSendMail, sendMail } from "../lib/mail";
+import { SITE_URL } from "../lib/site-url";
 
 type NewRival = typeof alerts.$inferSelect;
 type FoundSite = typeof sites.$inferSelect;
@@ -77,14 +78,19 @@ export async function emailNewRivals(ideaId: string) {
     .where(and(eq(ideas.id, ideaId), eq(user.emailVerified, true)));
   if (!owner || unsent.length === 0) return;
 
-  const lines = unsent.map((alert) => {
-    const quote = alert.quote ? `\n"${alert.quote}"` : "";
-    return `${alert.name}\n${alert.url}${quote}`;
-  });
   await sendMail({
     to: owner.email,
     subject: `${BRAND} | someone new is doing your idea`,
-    text: `Your idea: ${owner.idea}\n\n${lines.join("\n\n")}\n\nSee it here: ${process.env.BETTER_AUTH_URL}/ideas?view=new`,
+    letter: {
+      title: "Someone new is doing your idea",
+      intro: owner.idea,
+      items: unsent,
+      button: {
+        label: "See what they built",
+        url: `${SITE_URL}/ideas?view=new`,
+      },
+      note: "You get this because you saved this idea on Jinx.",
+    },
     key: unsent
       .map((alert) => alert.id)
       .sort()

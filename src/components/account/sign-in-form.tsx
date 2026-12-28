@@ -7,6 +7,7 @@ import { Link } from "@/components/common/link";
 import { useVisit } from "@/components/common/page-cat";
 import { authClient } from "@/lib/auth-client";
 import { describeAuthError } from "@/lib/auth-errors";
+import { CONFIRM_LINK } from "@/lib/next-path";
 import { isStrongPassword } from "@/lib/password";
 import { useOpen } from "@/lib/use-open";
 import { keepVisitorIdeas } from "@/server/account";
@@ -52,6 +53,10 @@ export function SignInForm({
       setIsWrong(failure.code === "INVALID_EMAIL_OR_PASSWORD");
       setError(describeAuthError(failure.code, failure.status));
       setIsPending(false);
+      return;
+    }
+    if (nextPath.startsWith(CONFIRM_LINK)) {
+      window.location.assign(nextPath);
       return;
     }
     if (!data.user.emailVerified) {

@@ -2,7 +2,23 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { sendMail } from "./mail";
 
-const mail = { to: "asha@example.com", subject: "Hello", text: "A link" };
+const mail = {
+  to: "asha@example.com",
+  subject: "Hello",
+  letter: {
+    title: "Hello",
+    intro: "An idea",
+    items: [
+      {
+        name: "<b>Rival</b>",
+        url: "https://rival.example/?a=1&b=2",
+        quote: '<img src="x">',
+      },
+    ],
+    button: { label: "Open it", url: "https://jinx.example/go?a=1&b=2" },
+    note: "Bye",
+  },
+};
 
 function answerWith(status: number, body: object) {
   return mock.method(globalThis, "fetch", async () =>
@@ -21,7 +37,7 @@ afterEach(() => {
   delete process.env.MAIL_FROM;
 });
 
-test("a mail goes to one person as plain text", async () => {
+test("a mail goes to one person with a button and a plain copy", async () => {
   const send = answerWith(201, { messageId: "1" });
   await sendMail(mail);
   const [url, options] = send.mock.calls[0]!.arguments;
@@ -30,8 +46,22 @@ test("a mail goes to one person as plain text", async () => {
   assert.equal(new Headers(options?.headers).get("api-key"), "test-key");
   assert.equal(body.sender.email, "hello@example.com");
   assert.deepEqual(body.to, [{ email: "asha@example.com" }]);
-  assert.equal(body.textContent, "A link");
+  assert.match(body.textContent, /https:\/\/jinx\.example\/go\?a=1&b=2/);
+  assert.match(
+    body.htmlContent,
+    /href="https:\/\/jinx\.example\/go\?a=1&amp;b=2"/,
+  );
+  assert.doesNotMatch(body.htmlContent, /undefined/);
   assert.equal(body.headers, undefined);
+});
+
+test("words from other sites never become markup", async () => {
+  const send = answerWith(201, {});
+  await sendMail(mail);
+  const [, options] = send.mock.calls[0]!.arguments;
+  const { htmlContent } = JSON.parse(String(options?.body));
+  assert.doesNotMatch(htmlContent, /<b>Rival|<img src="x"/);
+  assert.match(htmlContent, /&lt;b&gt;Rival/);
 });
 
 test("the same alert always carries the same id", async () => {

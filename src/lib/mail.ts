@@ -1,7 +1,14 @@
 import { createHash } from "node:crypto";
 import { BRAND } from "./brand";
+import { readColors } from "./colors";
+import { writeHtml, writeText, type Letter } from "./letter";
 
-export type Mail = { to: string; subject: string; text: string; key?: string };
+export type Mail = {
+  to: string;
+  subject: string;
+  letter: Letter;
+  key?: string;
+};
 type Problem = { code?: string; message?: string };
 
 const OUTBOX = ".data/outbox";
@@ -18,9 +25,10 @@ function localPath(to: string): string {
   return `${OUTBOX}/${to.replace(/[^\w@.-]/g, "_")}.txt`;
 }
 
-async function saveLocally({ to, subject, text }: Mail) {
+async function saveLocally({ to, subject, letter }: Mail) {
   const { mkdir, writeFile } = await import("node:fs/promises");
   await mkdir(OUTBOX, { recursive: true });
+  const text = writeText(letter);
   await writeFile(localPath(to), `To: ${to}\nSubject: ${subject}\n\n${text}\n`);
 }
 
@@ -46,7 +54,7 @@ export async function sendMail(mail: Mail) {
   if (savesMailLocally()) return saveLocally(mail);
   if (!canSendMail()) throw new Error("Email isn't set up yet");
 
-  const { to, subject, text, key } = mail;
+  const { to, subject, letter, key } = mail;
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
@@ -57,7 +65,8 @@ export async function sendMail(mail: Mail) {
       sender: { name: BRAND, email: process.env.MAIL_FROM },
       to: [{ email: to }],
       subject,
-      textContent: text,
+      textContent: writeText(letter),
+      htmlContent: writeHtml(letter, await readColors()),
       ...(key && { headers: { idempotencyKey: toUuid(key) } }),
     }),
     signal: AbortSignal.timeout(10_000),
