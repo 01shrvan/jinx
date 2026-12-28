@@ -6,7 +6,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 
-const PORT = process.env.PORT || "3400";
+const LIVE_ADDRESS = "https://jinx.shrvan.xyz";
+const isLive = process.argv[2] === "live";
+const PORT = isLive ? "3401" : process.env.PORT || "3400";
 const DB_PORT = 54329;
 
 function isPortBusy(port) {
@@ -46,6 +48,8 @@ for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
   if (name && !(name in process.env)) process.env[name] = rest.join("=");
 }
 
+if (isLive) process.env.BETTER_AUTH_URL = LIVE_ADDRESS;
+
 const wantsLocalDatabase = process.env.DATABASE_URL?.includes(`:${DB_PORT}/`);
 const usesLocalDatabase = wantsLocalDatabase && !(await isPortBusy(DB_PORT));
 const postgres = new EmbeddedPostgres({
@@ -68,21 +72,40 @@ if (usesLocalDatabase) {
 const node = (args) =>
   spawn(process.execPath, args, { stdio: "inherit", env: process.env });
 
-const migrated = await new Promise((resolve) =>
-  node(["node_modules/tsx/dist/cli.mjs", "src/db/migrate.ts"]).on(
-    "exit",
-    resolve,
-  ),
-);
-if (migrated !== 0) {
+const NEXT = "node_modules/next/dist/bin/next";
+const TSX = "node_modules/tsx/dist/cli.mjs";
+
+const finish = (child) =>
+  new Promise((resolve) => child.on("exit", (code) => resolve(code === 0)));
+
+const isReady =
+  (await finish(node([TSX, "src/db/migrate.ts"]))) &&
+  (!isLive || (await finish(node([NEXT, "build"]))));
+if (!isReady) {
   if (usesLocalDatabase) await postgres.stop();
   process.exit(1);
 }
 
-const children = [
-  node(["node_modules/next/dist/bin/next", "dev", "-p", PORT]),
-  node(["node_modules/tsx/dist/cli.mjs", "watch", "src/worker/index.ts"]),
-];
+function startLive() {
+  const cloudflared = join(appData, "jinx", "cloudflared.exe");
+  const target = `http://127.0.0.1:${PORT}`;
+  return [
+    node([NEXT, "start", "-p", PORT, "-H", "127.0.0.1"]),
+    node([TSX, "src/worker/index.ts"]),
+    spawn(cloudflared, ["tunnel", "run", "--url", target, "jinx"], {
+      stdio: "inherit",
+    }),
+  ];
+}
+
+function startDev() {
+  return [
+    node([NEXT, "dev", "-p", PORT]),
+    node([TSX, "watch", "src/worker/index.ts"]),
+  ];
+}
+
+const children = isLive ? startLive() : startDev();
 
 let stopping = false;
 async function stop() {

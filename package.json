@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "live": "node scripts/dev.mjs live",
     "build": "next build",
     "start": "next start",
     "worker": "tsx src/worker/index.ts",

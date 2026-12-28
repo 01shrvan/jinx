@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
 import { alerts, checks, ideas, removals, sites } from "@/db/schema";
+import { canStartChecks } from "@/lib/open-to";
 import { deleteScreenshots } from "@/lib/screenshots";
 import { findOwnCheck } from "./checks";
 import { findLimit, hasAskedTooOften, hashAddress, recordUse } from "./limits";
@@ -34,6 +35,9 @@ const ideaSchema = z
   .max(400, "Keep it under 400 letters.");
 const idSchema = z.uuid();
 
+const NOT_OPEN =
+  "Jinx is only open to a few people for now. Please come back soon.";
+
 export async function startCheck(
   _previous: FormResult,
   form: FormData,
@@ -45,6 +49,9 @@ export async function startCheck(
 
   const visitor = await ensureVisitor();
   const { user } = await getViewer();
+  if (!canStartChecks(user?.email)) {
+    return { error: NOT_OPEN, typed: typedIn(form) };
+  }
   const addressHash = await hashAddress();
 
   const result = await db.transaction(async (tx) => {
@@ -75,6 +82,7 @@ export async function startCheck(
 
 export async function checkAgain(ideaId: string): Promise<FormResult> {
   const viewer = await getViewer();
+  if (!canStartChecks(viewer.user?.email)) return { error: NOT_OPEN };
   const addressHash = await hashAddress();
   const id = idSchema.parse(ideaId);
 
