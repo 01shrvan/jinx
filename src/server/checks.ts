@@ -14,6 +14,7 @@ import {
 import { db } from "@/db";
 import { alerts, checks, events, ideas, removals, sites } from "@/db/schema";
 import { applyEvent, emptyCheck, type StoredEvent } from "@/lib/check-state";
+import { summarise } from "@/lib/share-summary";
 import type { Rival } from "@/lib/idea-item";
 import { ownedBy, type Viewer } from "./viewer";
 
@@ -72,9 +73,14 @@ export async function hideRemovedSites(
   state: Awaited<ReturnType<typeof loadCheckState>>["state"],
 ) {
   const hosts = new Set((await hiddenHosts).map((row) => row.host));
+  const sites = state.sites.filter((site) => !hosts.has(site.host));
+  const namesHidden = state.sites.some(
+    ({ host, name }) => hosts.has(host) && state.verdict?.includes(name),
+  );
   return {
     ...state,
-    sites: state.sites.filter((site) => !hosts.has(site.host)),
+    sites,
+    verdict: namesHidden ? summarise(sites) : state.verdict,
   };
 }
 

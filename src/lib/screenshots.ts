@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
-const folder = resolve(process.env.SHOTS_DIR || ".data/screenshots");
+const folder =
+  process.env.SHOTS_DIR || join(process.cwd(), ".data", "screenshots");
 const VALID_ID = /^[0-9a-f-]{36}$/;
 
 export async function saveScreenshot(image: Buffer): Promise<string> {

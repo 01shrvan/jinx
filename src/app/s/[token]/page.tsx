@@ -3,27 +3,36 @@ import { Link } from "@/components/common/link";
 import { notFound } from "next/navigation";
 import { SharedBar } from "@/components/check/shared-bar";
 import { CheckView } from "@/components/check/check-view";
+import { shorten, summarise } from "@/lib/share-summary";
 import {
   findSharedCheck,
   hideRemovedSites,
   loadCheckState,
 } from "@/server/checks";
 
-export const metadata: Metadata = {
-  title: "A shared check",
-  robots: { index: false },
-};
+type SharedCheckProps = { params: Promise<{ token: string }> };
+
+export async function generateMetadata({
+  params,
+}: SharedCheckProps): Promise<Metadata> {
+  const shared = await findSharedCheck((await params).token);
+  if (!shared) return { title: "Not found", robots: { index: false } };
+
+  const { state } = await loadCheckState(shared.check.id);
+  const { sites } = await hideRemovedSites(state);
+  return {
+    title: shorten(shared.idea.text, 60),
+    description: `${summarise(sites)} See each site and the line that proves it.`,
+    robots: { index: false },
+  };
+}
 
 const formatDate = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "long",
   timeZone: "Asia/Kolkata",
 }).format;
 
-export default async function SharedCheckPage({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export default async function SharedCheckPage({ params }: SharedCheckProps) {
   const shared = await findSharedCheck((await params).token);
   if (!shared) notFound();
 
