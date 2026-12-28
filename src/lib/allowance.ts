@@ -6,11 +6,10 @@ export type Allowance = {
   closed?: Closed;
 };
 
-export type Closed = "join" | "wait" | "key";
+export type Closed = "join" | "key";
 
 const CLOSED_NOTES: Record<Closed, string> = {
-  join: "Open to a few testers for now. Make an account to ask for a spot.",
-  wait: "You're not in yet. Jinx is open to a few testers for now.",
+  join: "Make an account and add your own AI key to run checks.",
   key: "Add your own AI key to run checks.",
 };
 

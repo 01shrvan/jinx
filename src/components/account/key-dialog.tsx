@@ -23,11 +23,11 @@ export function KeyDialog({
     <AppDialog
       open={isOpen}
       onOpenChange={(open) => void setIsOpen(open)}
-      title={signedIn ? "Use your own AI key" : "Ask for a spot"}
+      title={signedIn ? "Use your own AI key" : "Make an account first"}
       text={
         signedIn
           ? "Your checks run on this key and nobody else's."
-          : "Jinx is open to a few testers for now, and each one brings their own AI key. Make an account to ask for a spot."
+          : "Everyone brings their own AI key to Jinx, and it's saved to your account."
       }
     >
       {signedIn ? (

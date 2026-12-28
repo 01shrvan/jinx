@@ -9,7 +9,6 @@ import { testKey } from "@/engine/model/own-key";
 import { AI_SERVICES, findModel } from "@/lib/ai-services";
 import { createTryLimit } from "@/lib/try-limit";
 import { seal, unseal } from "@/lib/seal";
-import { isLetIn } from "./testers";
 import { getViewer } from "./viewer";
 
 const keySchema = z.object({
@@ -30,10 +29,6 @@ export async function saveAiKey(
 ): Promise<{ error?: string }> {
   const { user } = await getViewer();
   if (!user) return { error: "Sign in first, so the key stays with you." };
-
-  if (!(await isLetIn(user.email))) {
-    return { error: "Jinx is open to a few testers for now." };
-  }
 
   const parsed = keySchema.safeParse({ service, model, key });
   if (!parsed.success) {

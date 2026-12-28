@@ -25,7 +25,6 @@ import {
 } from "@/lib/allowance";
 import { AI_SERVICES } from "@/lib/ai-services";
 import { findSavedKey } from "./ai-keys";
-import { isLetIn } from "./testers";
 import type { Viewer } from "./viewer";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -53,7 +52,6 @@ type Access =
 
 async function findAccess({ user }: Viewer): Promise<Access> {
   if (!user) return { closed: "join" };
-  if (!(await isLetIn(user.email))) return { closed: "wait" };
   const saved = await findSavedKey(user.id);
   return saved ? { owner: AI_SERVICES[saved.service].name } : { closed: "key" };
 }

@@ -11,7 +11,7 @@ export function IdeaForm({
   id,
   typed,
   autoFocus,
-  note = "Open to a few testers for now. You'll need your own AI key, and Gemini and Groq have free ones.",
+  note = "You'll need your own AI key. Gemini and Groq have free ones.",
   className,
 }: {
   id?: string;

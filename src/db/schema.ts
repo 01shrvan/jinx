@@ -37,11 +37,6 @@ export const aiKeys = pgTable("ai_keys", {
   createdAt: time("created_at").notNull().defaultNow(),
 });
 
-export const testers = pgTable("testers", {
-  email: text("email").primaryKey(),
-  createdAt: time("created_at").notNull().defaultNow(),
-});
-
 export const session = pgTable(
   "session",
   {

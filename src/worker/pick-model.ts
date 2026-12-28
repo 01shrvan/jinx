@@ -1,6 +1,6 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "../db";
-import { aiKeys, ideas, testers, user } from "../db/schema";
+import { aiKeys, ideas, user } from "../db/schema";
 import type { Model } from "../engine/model";
 import { KeyProblem } from "../engine/model/key-problem";
 import { createKeyModel } from "../engine/model/own-key";
@@ -17,10 +17,6 @@ export async function pickModel(ideaId: string): Promise<Model> {
     .from(ideas)
     .innerJoin(user, eq(user.id, ideas.userId))
     .innerJoin(aiKeys, eq(aiKeys.userId, user.id))
-    .innerJoin(
-      testers,
-      sql`${testers.email} in (lower(${user.email}), 'everyone')`,
-    )
     .where(and(eq(ideas.id, ideaId), eq(user.emailVerified, true)))
     .limit(1);
 
